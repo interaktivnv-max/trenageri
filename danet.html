@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер по математике «ДА/НЕТ»</title>
+    <style>
+        :root {
+            --primary-color: #388e3c;
+            --secondary-color: #4caf50;
+            --light-color: #c8e6c9;
+            --bg-color: #a5d6a7;
+            --text-color: #2e7d32;
+            --error-color: #f44336;
+            --success-color: #4caf50;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            text-align: center;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            padding: clamp(20px, 5vw, 40px);
+            width: 100%;
+            max-width: 800px;
+            min-width: 280px;
+            margin: 10px auto;
+            border: 4px solid var(--secondary-color);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+        
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            margin-bottom: clamp(15px, 4vw, 25px);
+            color: var(--primary-color);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+            word-wrap: break-word;
+            padding: 0 10px;
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            margin-bottom: clamp(15px, 3vw, 20px);
+            line-height: 1.3;
+        }
+        
+        .label {
+            font-size: clamp(1.2rem, 3vw, 1.6rem);
+            color: var(--primary-color);
+            margin-bottom: clamp(10px, 3vw, 15px);
+            display: block;
+            font-weight: bold;
+        }
+        
+        select, button {
+            padding: clamp(12px, 3vw, 15px) clamp(15px, 4vw, 25px);
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            margin: clamp(8px, 2vw, 15px);
+            border-radius: 15px;
+            border: 3px solid var(--primary-color);
+            background-color: white;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+            font-family: inherit;
+            font-weight: bold;
+            width: 100%;
+            max-width: 300px;
+            display: inline-block;
+            touch-action: manipulation;
+        }
+        
+        select:focus, button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(56, 142, 60, 0.3);
+        }
+        
+        select:hover, button:hover {
+            background-color: var(--light-color);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        #question {
+            font-size: clamp(1.8rem, 6vw, 3rem);
+            margin: clamp(15px, 4vw, 30px) auto;
+            padding: clamp(15px, 3vw, 20px);
+            border: 3px solid var(--primary-color);
+            border-radius: 15px;
+            background-color: #f1f8e9;
+            box-shadow: var(--shadow);
+            min-width: min(90vw, 350px);
+            font-weight: bold;
+            line-height: 1.3;
+            word-wrap: break-word;
+            display: inline-block;
+        }
+        
+        .answer-boxes {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: clamp(10px, 3vw, 20px);
+            margin: clamp(15px, 4vw, 30px) 0;
+        }
+        
+        .answer-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(140px, 40vw, 220px);
+            height: clamp(80px, 25vw, 120px);
+            border: 3px solid var(--primary-color);
+            border-radius: 20px;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: white;
+            box-shadow: var(--shadow);
+            font-weight: bold;
+            touch-action: manipulation;
+            user-select: none;
+            flex: 1 0 auto;
+            max-width: 250px;
+        }
+        
+        .answer-box:hover, .answer-box:active {
+            background-color: var(--light-color);
+            transform: scale(1.05);
+        }
+        
+        #yesBox {
+            background-color: #e8f5e9;
+        }
+        
+        #noBox {
+            background-color: #ffebee;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .congratulations {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            color: var(--success-color);
+            margin: clamp(15px, 4vw, 25px) auto;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: pulse 1.5s infinite;
+            line-height: 1.3;
+            padding: 0 10px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .result-text {
+            font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+            margin: clamp(10px, 3vw, 15px) auto;
+            padding: clamp(10px, 2vw, 15px);
+            background-color: rgba(200, 230, 201, 0.3);
+            border-radius: 15px;
+            display: inline-block;
+            min-width: min(90vw, 300px);
+            line-height: 1.4;
+        }
+        
+        .emoji {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+        }
+        
+        #timer {
+            font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+            margin-bottom: clamp(15px, 3vw, 20px);
+            padding: clamp(10px, 2vw, 15px);
+            background-color: #e8f5e9;
+            border-radius: 15px;
+            display: inline-block;
+            font-weight: bold;
+        }
+        
+        #gift {
+            margin: clamp(20px, 5vw, 30px) auto;
+            animation: bounce 1s infinite alternate;
+            display: flex;
+            justify-content: center;
+        }
+        
+        #gift img {
+            width: clamp(80px, 20vw, 128px);
+            height: clamp(80px, 20vw, 128px);
+        }
+        
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+        
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin: clamp(15px, 4vw, 25px) auto;
+            height: clamp(12px, 3vw, 20px);
+            overflow: hidden;
+            max-width: 600px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .counter {
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            margin-bottom: clamp(10px, 3vw, 15px);
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        .feedback {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            margin: clamp(15px, 4vw, 20px) auto;
+            padding: clamp(12px, 3vw, 15px);
+            border-radius: 15px;
+            font-weight: bold;
+            animation: fadeIn 0.5s;
+            max-width: 90%;
+            line-height: 1.3;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .correct-feedback {
+            background-color: #e8f5e9;
+            color: var(--success-color);
+            border: 3px solid var(--success-color);
+        }
+        
+        .incorrect-feedback {
+            background-color: #ffebee;
+            color: var(--error-color);
+            border: 3px solid var(--error-color);
+        }
+        
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: clamp(15px, 4vw, 20px);
+            margin: clamp(20px, 5vw, 30px) auto;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, var(--light-color), white);
+            padding: clamp(15px, 3vw, 20px);
+            border-radius: 20px;
+            border: 3px solid var(--primary-color);
+            min-width: min(150px, 45vw);
+            flex: 1;
+            box-shadow: var(--shadow);
+            max-width: 250px;
+        }
+        
+        .stat-value {
+            font-size: clamp(2rem, 6vw, 3rem);
+            font-weight: bold;
+            margin: clamp(8px, 2vw, 10px) 0;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+        
+        .buttons-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: clamp(10px, 3vw, 15px);
+            margin-top: clamp(20px, 5vw, 30px);
+        }
+        
+        .buttons-container button {
+            min-width: min(200px, 45vw);
+        }
+        
+        /* Портретный режим мобильных устройств */
+        @media (max-width: 768px) and (orientation: portrait) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px 15px;
+                border-radius: 18px;
+            }
+            
+            .answer-boxes {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .answer-box {
+                width: min(250px, 80vw);
+                height: clamp(70px, 20vw, 100px);
+            }
+            
+            select, button {
+                font-size: 1.3rem;
+                padding: 14px 20px;
+                margin: 10px auto;
+                display: block;
+            }
+            
+            .stats {
+                gap: 12px;
+            }
+            
+            .stat-box {
+                min-width: 140px;
+            }
+        }
+        
+        /* Ландшафтный режим мобильных устройств */
+        @media (max-width: 900px) and (orientation: landscape) {
+            .container {
+                padding: 20px;
+                max-width: 95vw;
+            }
+            
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 15px;
+            }
+            
+            #question {
+                font-size: 2.2rem;
+                margin: 20px auto;
+            }
+            
+            .answer-box {
+                width: 160px;
+                height: 80px;
+                font-size: 2rem;
+            }
+            
+            .answer-boxes {
+                flex-direction: row;
+            }
+        }
+        
+        /* Очень маленькие экраны */
+        @media (max-width: 360px) {
+            .container {
+                padding: 15px 10px;
+                border-width: 3px;
+            }
+            
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            #question {
+                font-size: 1.6rem;
+                padding: 12px;
+            }
+            
+            .answer-box {
+                width: 130px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+            
+            .result-text {
+                font-size: 1.2rem;
+                padding: 10px;
+            }
+            
+            select, button {
+                font-size: 1.1rem;
+                padding: 12px 15px;
+            }
+            
+            .stat-box {
+                min-width: 120px;
+            }
+            
+            .stat-value {
+                font-size: 2.2rem;
+            }
+        }
+        
+        /* Большие экраны */
+        @media (min-width: 1200px) {
+            .container {
+                padding: 50px;
+                border-width: 5px;
+            }
+            
+            h1 {
+                font-size: 3.2rem;
+            }
+            
+            #question {
+                font-size: 3.5rem;
+            }
+            
+            .answer-box {
+                width: 250px;
+                height: 140px;
+                font-size: 2.8rem;
+            }
+        }
+        
+        /* Поддержка темной темы */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary-color: #4caf50;
+                --secondary-color: #66bb6a;
+                --light-color: #2e7d32;
+                --bg-color: #1b5e20;
+                --text-color: #e8f5e9;
+                --error-color: #ef5350;
+                --success-color: #66bb6a;
+            }
+            
+            .container {
+                background-color: rgba(30, 30, 30, 0.95);
+                border-color: var(--secondary-color);
+            }
+            
+            #question {
+                background-color: rgba(255, 255, 255, 0.1);
+                color: var(--text-color);
+            }
+            
+            select, button {
+                background-color: rgba(255, 255, 255, 0.1);
+                color: var(--text-color);
+                border-color: var(--secondary-color);
+            }
+            
+            .answer-box {
+                background-color: rgba(255, 255, 255, 0.1);
+                color: var(--text-color);
+                border-color: var(--secondary-color);
+            }
+            
+            #yesBox {
+                background-color: rgba(76, 175, 80, 0.2);
+            }
+            
+            #noBox {
+                background-color: rgba(244, 67, 54, 0.2);
+            }
+            
+            .result-text, #timer {
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+        }
+        
+        /* Отключение анимаций для людей с предпочтением reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .container, .answer-box, select, button, .congratulations, #gift, .feedback {
+                transition: none;
+                animation: none;
+            }
+            
+            .container:hover, .answer-box:hover, select:hover, button:hover {
+                transform: none;
+            }
+        }
+        
+        /* Улучшенная доступность для фокуса */
+        .answer-box:focus-visible, select:focus-visible, button:focus-visible {
+            outline: 3px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="startScreen">
+        <h1>🎯 ИГРА «ДА/НЕТ» 🎯</h1>
+        <div class="label">Выберите количество примеров:</div>
+        <select id="count">
+            <option value="10">10 примеров</option>
+            <option value="15">15 примеров</option>
+            <option value="20">20 примеров</option>
+        </select>
+        <button id="startBtn">🚀 Начать тренировку</button>
+    </div>
+
+    <div class="container hidden" id="training">
+        <div id="timer">⏱ Время: <span id="time">0</span> сек</div>
+        <div class="counter">Пример: <span id="currentQuestion">1</span> из <span id="totalQuestions">0</span></div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div id="question"></div>
+        
+        <div class="answer-boxes">
+            <div class="answer-box" id="yesBox">✅ ДА</div>
+            <div class="answer-box" id="noBox">❌ НЕТ</div>
+        </div>
+        
+        <div id="feedback" class="feedback hidden"></div>
+    </div>
+
+    <div class="container hidden" id="result">
+        <h2>📊 Результаты тренировки</h2>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Правильно</div>
+                <div class="stat-value" id="correctCount">0</div>
+                <div class="emoji">🎉</div>
+            </div>
+            
+            <div class="stat-box">
+                <div class="stat-label">Неправильно</div>
+                <div class="stat-value" id="wrongCount">0</div>
+                <div class="emoji">❌</div>
+            </div>
+            
+            <div class="stat-box">
+                <div class="stat-label">Время</div>
+                <div class="stat-value" id="totalTime">0</div>
+                <div class="stat-label">секунд</div>
+            </div>
+        </div>
+        
+        <div class="result-text" id="percentage">Процент правильных: 0%</div>
+        
+        <div id="gift" class="hidden">
+            <img src="https://img.icons8.com/color/128/000000/trophy.png" alt="Кубок" />
+        </div>
+        
+        <div id="congratulations" class="hidden congratulations">
+            МОЛОДЕЦ! 🎊 ИДЕАЛЬНЫЙ РЕЗУЛЬТАТ! 🎊
+        </div>
+        
+        <div id="retryResult" class="hidden congratulations">
+            МОЛОДЕЦ!! Ошибок больше нет! 🎉
+        </div>
+        
+        <div class="buttons-container">
+            <button id="retryBtn" class="hidden">🔄 ПЕРЕПРОВЕРИТЬ ОШИБКИ</button>
+            <button id="newGameBtn">🆕 НОВАЯ ИГРА</button>
+        </div>
+    </div>
+
+    <script>
+        let totalQuestions;
+        let currentQuestion = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let startTime;
+        let timerInterval;
+        let questions = [];
+        let incorrectQuestions = [];
+        let isRetryMode = false;
+
+        document.getElementById('startBtn').onclick = function() {
+            totalQuestions = parseInt(document.getElementById('count').value);
+            startTraining();
+        };
+
+        function startTraining() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('training').classList.remove('hidden');
+            document.getElementById('result').classList.add('hidden');
+            
+            currentQuestion = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            questions = generateQuestions(totalQuestions);
+            incorrectQuestions = [];
+            isRetryMode = false;
+            
+            document.getElementById('totalQuestions').innerText = totalQuestions;
+            startTime = Date.now();
+            document.getElementById('time').innerText = 0;
+            
+            // Скрываем все сообщения о результатах
+            document.getElementById('congratulations').classList.add('hidden');
+            document.getElementById('retryResult').classList.add('hidden');
+            document.getElementById('gift').classList.add('hidden');
+            
+            showQuestion();
+            startTimer();
+            updateProgress();
+        }
+
+        function generateQuestions(count) {
+            let questions = [];
+            let usedCombinations = new Set();
+            
+            for (let i = 0; i < count; i++) {
+                let num1, num2, operator;
+                
+                // Убедимся, что примеры не повторяются
+                let combination;
+                do {
+                    operator = Math.random() < 0.5 ? '+' : '-';
+                    
+                    if (operator === '+') {
+                        num1 = Math.floor(Math.random() * 9) + 1;
+                        num2 = Math.floor(Math.random() * (10 - num1)) + 1;
+                    } else {
+                        num1 = Math.floor(Math.random() * 10) + 1;
+                        num2 = Math.floor(Math.random() * num1) + 1;
+                    }
+                    
+                    combination = `${num1}${operator}${num2}`;
+                } while (usedCombinations.has(combination));
+                
+                usedCombinations.add(combination);
+
+                let correctAnswer = operator === '+' ? num1 + num2 : num1 - num2;
+                let isCorrect = Math.random() < 0.5;
+                
+                // Создаем разные типы ошибок
+                let answer;
+                if (!isCorrect) {
+                    let errorType = Math.random();
+                    if (errorType < 0.33) {
+                        answer = correctAnswer + (Math.random() < 0.5 ? 1 : -1);
+                    } else if (errorType < 0.66) {
+                        answer = correctAnswer + (Math.random() < 0.5 ? 2 : -2);
+                    } else {
+                        answer = Math.floor(Math.random() * 10) + 1;
+                    }
+                    // Гарантируем, что неправильный ответ не равен правильному
+                    if (answer === correctAnswer) {
+                        answer = correctAnswer + 1;
+                    }
+                } else {
+                    answer = correctAnswer;
+                }
+
+                questions.push({
+                    question: `${num1} ${operator} ${num2} = ${answer}`,
+                    isCorrect: isCorrect,
+                    correctAnswer: correctAnswer,
+                    userAnswer: null
+                });
+            }
+            return questions;
+        }
+
+        function showQuestion() {
+            if (currentQuestion < questions.length) {
+                document.getElementById('currentQuestion').innerText = currentQuestion + 1;
+                document.getElementById('question').innerText = questions[currentQuestion].question;
+                document.getElementById('feedback').classList.add('hidden');
+                updateProgress();
+            } else {
+                endTraining();
+            }
+        }
+
+        function showFeedback(isCorrect) {
+            const feedback = document.getElementById('feedback');
+            feedback.classList.remove('hidden');
+            
+            if (isCorrect) {
+                feedback.textContent = '✅ Верно!';
+                feedback.className = 'feedback correct-feedback';
+            } else {
+                const question = questions[currentQuestion - 1];
+                feedback.textContent = `❌ Неверно! Правильно: ${question.correctAnswer}`;
+                feedback.className = 'feedback incorrect-feedback';
+            }
+            
+            // Автоматически скрыть через 1.5 секунды
+            setTimeout(() => {
+                feedback.classList.add('hidden');
+            }, 1500);
+        }
+
+        function answerQuestion(userAnswer) {
+            const question = questions[currentQuestion];
+            
+            // Записываем ответ пользователя
+            question.userAnswer = userAnswer;
+            
+            // Проверяем ответ
+            const isCorrect = (userAnswer === 'yes' && question.isCorrect) || 
+                             (userAnswer === 'no' && !question.isCorrect);
+            
+            if (isCorrect) {
+                correctAnswers++;
+            } else {
+                wrongAnswers++;
+                incorrectQuestions.push(question);
+            }
+            
+            // Показываем обратную связь
+            showFeedback(isCorrect);
+            
+            currentQuestion++;
+            
+            // Переход к следующему вопросу с небольшой задержкой
+            setTimeout(() => {
+                showQuestion();
+            }, 1000);
+        }
+
+        document.getElementById('yesBox').onclick = function() {
+            answerQuestion('yes');
+        };
+
+        document.getElementById('noBox').onclick = function() {
+            answerQuestion('no');
+        };
+
+        function endTraining() {
+            clearInterval(timerInterval);
+            
+            const totalTime = Math.floor((Date.now() - startTime) / 1000);
+            const percentage = Math.round((correctAnswers / totalQuestions) * 100);
+            
+            document.getElementById('training').classList.add('hidden');
+            document.getElementById('result').classList.remove('hidden');
+            
+            // Обновляем статистику
+            document.getElementById('correctCount').innerText = correctAnswers;
+            document.getElementById('wrongCount').innerText = wrongAnswers;
+            document.getElementById('totalTime').innerText = totalTime;
+            document.getElementById('percentage').innerText = `Процент правильных: ${percentage}%`;
+            
+            // Скрываем все сообщения сначала
+            document.getElementById('congratulations').classList.add('hidden');
+            document.getElementById('retryResult').classList.add('hidden');
+            document.getElementById('gift').classList.add('hidden');
+            
+            // Показываем кубок и поздравление, если все ответы правильные
+            if (wrongAnswers === 0) {
+                if (isRetryMode) {
+                    // В режиме перепроверки - показываем специальное сообщение
+                    document.getElementById('retryResult').classList.remove('hidden');
+                } else {
+                    // В обычном режиме - показываем стандартное поздравление
+                    document.getElementById('congratulations').classList.remove('hidden');
+                    document.getElementById('gift').classList.remove('hidden');
+                }
+            }
+            
+            // Показываем кнопку перепроверки, если есть ошибки
+            document.getElementById('retryBtn').classList.toggle('hidden', wrongAnswers === 0);
+        }
+
+        function startTimer() {
+            let seconds = 0;
+            timerInterval = setInterval(() => {
+                seconds++;
+                document.getElementById('time').innerText = seconds;
+            }, 1000);
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion) / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        document.getElementById('retryBtn').onclick = function() {
+            if (incorrectQuestions.length > 0) {
+                isRetryMode = true;
+                questions = [...incorrectQuestions];
+                incorrectQuestions = [];
+                totalQuestions = questions.length;
+                currentQuestion = 0;
+                correctAnswers = 0;
+                wrongAnswers = 0;
+                
+                document.getElementById('result').classList.add('hidden');
+                document.getElementById('training').classList.remove('hidden');
+                document.getElementById('totalQuestions').innerText = totalQuestions;
+                
+                startTime = Date.now();
+                document.getElementById('time').innerText = 0;
+                
+                showQuestion();
+                startTimer();
+            }
+        };
+
+        document.getElementById('newGameBtn').onclick = function() {
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        };
+
+        // Добавляем управление с клавиатуры
+        document.addEventListener('keydown', function(event) {
+            // Пробел или Enter для "ДА"
+            if ((event.code === 'Space' || event.code === 'Enter') && !document.getElementById('startScreen').classList.contains('hidden')) {
+                document.getElementById('startBtn').click();
+            }
+            
+            // 1 или D для "ДА" во время тренировки
+            if ((event.code === 'Digit1' || event.code === 'KeyD') && !document.getElementById('training').classList.contains('hidden')) {
+                document.getElementById('yesBox').click();
+                document.getElementById('yesBox').style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    document.getElementById('yesBox').style.transform = '';
+                }, 150);
+            }
+            
+            // 2 или N для "НЕТ" во время тренировки
+            if ((event.code === 'Digit2' || event.code === 'KeyN') && !document.getElementById('training').classList.contains('hidden')) {
+                document.getElementById('noBox').click();
+                document.getElementById('noBox').style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    document.getElementById('noBox').style.transform = '';
+                }, 150);
+            }
+        });
+        
+        // Оптимизация для мобильных устройств
+        let touchStartTime = 0;
+        
+        document.getElementById('yesBox').addEventListener('touchstart', function(e) {
+            touchStartTime = Date.now();
+            this.style.transform = 'scale(0.95)';
+            e.preventDefault();
+        });
+        
+        document.getElementById('yesBox').addEventListener('touchend', function(e) {
+            const touchDuration = Date.now() - touchStartTime;
+            if (touchDuration < 500) { // Предотвращаем долгое нажатие
+                answerQuestion('yes');
+            }
+            this.style.transform = '';
+            e.preventDefault();
+        });
+        
+        document.getElementById('noBox').addEventListener('touchstart', function(e) {
+            touchStartTime = Date.now();
+            this.style.transform = 'scale(0.95)';
+            e.preventDefault();
+        });
+        
+        document.getElementById('noBox').addEventListener('touchend', function(e) {
+            const touchDuration = Date.now() - touchStartTime;
+            if (touchDuration < 500) {
+                answerQuestion('no');
+            }
+            this.style.transform = '';
+            e.preventDefault();
+        });
+        
+        // Предотвращение масштабирования на iOS при двойном тапе
+        document.addEventListener('touchstart', function(event) {
+            if (event.touches.length > 1) {
+                event.preventDefault();
+            }
+        }, { passive: false });
+        
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>

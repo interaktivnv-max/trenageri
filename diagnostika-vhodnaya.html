@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐱 Математический спидометр: Старт</title>
+    <style>
+        /* Стили идентичны оригиналу, только заменены тексты */
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #e6f7ff, #ffffff);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            padding: 25px;
+            width: 95%;
+            max-width: 750px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        h1 {
+            color: #3498db;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .subtitle {
+            color: #2980b9;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .stage {
+            display: none;
+        }
+        .examples-container {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+        .example {
+            font-size: 2.2em;
+            padding: 14px 24px;
+            background: #f8fbff;
+            border: 2px solid #3498db;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+        }
+        .example input {
+            width: 100px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.8em;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.25s;
+            -moz-appearance: textfield;
+            appearance: textfield;
+            padding: 0;
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.4);
+        }
+        button {
+            padding: 14px 32px;
+            font-size: 1.3em;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 12px 5px;
+            transition: all 0.25s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+            font-family: inherit;
+            font-weight: bold;
+        }
+        button:hover {
+            transform: scale(1.04);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+        }
+        .timer-display {
+            font-size: 1.8em;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        .counter-display {
+            font-size: 1.6em;
+            color: #27ae60;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 1.05em;
+        }
+        .results-table th,
+        .results-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+        .results-table th {
+            background-color: #f1f8ff;
+            color: #2980b9;
+        }
+        .results-table tr:hover {
+            background-color: #f9fbff;
+        }
+
+        .final-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.75);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        .final-card {
+            background: white;
+            border-radius: 22px;
+            padding: 30px;
+            width: 95%;
+            max-width: 650px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+            text-align: center;
+            position: relative;
+            animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .final-card h2 {
+            font-size: 28px;
+            margin: 0 0 15px;
+            color: #2c3e50;
+        }
+        .final-card p {
+            font-size: 20px;
+            color: #34495e;
+            line-height: 1.5;
+            margin: 12px 0;
+        }
+        .final-card .score {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 15px 0;
+            color: #27ae60;
+        }
+
+        #comparisonSection h3 {
+            color: #2c3e50;
+            margin: 25px 0 15px;
+            font-size: 22px;
+        }
+        #improvement {
+            font-weight: bold;
+            font-size: 1.25em;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 12px;
+            text-align: center;
+            line-height: 1.4;
+        }
+        .no-results {
+            padding: 20px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        kbd {
+            background: #eaf2f8;
+            border: 1px solid #3498db;
+            border-radius: 6px;
+            padding: 3px 10px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        /* Стили для ошибок */
+        .errors-section {
+            margin: 25px 0;
+            text-align: left;
+        }
+        .errors-section h3 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+        .error-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 8px 0;
+            background: #fff5f5;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+        }
+        .error-example {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        .error-answer {
+            color: #27ae60;
+            font-size: 1.1em;
+        }
+        .no-errors {
+            color: #7f8c8d;
+            font-style: italic;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🐱 Математический спидометр: Старт</h1>
+    <p class="subtitle">Первый замер перед тренировкой</p>
+
+    <div id="introStage" class="stage">
+        <h2>Привет, друг!</h2>
+        <p>Сделай первый замер <b>старт</b>,<br>а после тренировки — <b>финиш</b>. Увидишь свой прогресс!</p>
+        <button onclick="startTest('start')">✅ СТАРТ (первый замер)</button>
+        <button onclick="showResults()">📋 Мои результаты</button>
+    </div>
+
+    <div id="testStage" class="stage">
+        <h2 id="testTitle">Замер СТАРТ</h2>
+        <p style="color: #2c3e50; font-size: 1.3em; line-height: 1.5; margin: 10px 0;">
+            🐱 <b>Как играть:</b><br>
+            Введи ответ → нажми <kbd>Enter</kbd>
+        </p>
+        <div class="timer-display" id="timerDisplay">01:00</div>
+        <div class="counter-display" id="counterDisplay">Примеров: 0</div>
+        <div id="examplesContainer" class="examples-container"></div>
+    </div>
+
+    <div id="resultsStage" class="stage">
+        <h2>Мои результаты</h2>
+        <table class="results-table" id="resultsTable">
+            <thead>
+                <tr>
+                    <th>Когда</th>
+                    <th>Правильных<br>примеров</th>
+                    <th>Замер</th>
+                </tr>
+            </thead>
+            <tbody id="resultsTableBody">
+            </tbody>
+        </table>
+        <button onclick="backToMenu()">← Назад</button>
+    </div>
+</div>
+
+<div class="final-screen" id="finalScreen">
+    <div class="final-card">
+        <h2 id="finalTitle">🐱 Замер завершён!</h2>
+        <p id="finalMessage">Ты решил(а) <b id="finalAttemptCount">0</b> примеров.</p>
+        <div class="score">Из них правильных: <b id="finalCorrectCount">0</b></div>
+
+        <!-- Секция с ошибками -->
+        <div class="errors-section" id="errorsSection" style="display: none;">
+            <h3>📝 Примеры для повторения:</h3>
+            <div id="errorsList"></div>
+        </div>
+
+        <button onclick="backToMenuFromFinal()">← В меню</button>
+    </div>
+</div>
+
+<script>
+    let currentTestType = '';
+    let attemptCount = 0;
+    let correctCount = 0;
+    let remainingTime = 60;
+    let timerInterval = null;
+    let timerStarted = false;
+    let isTestActive = false;
+    let currentExample = null;
+    let answerInput = null;
+    let lastExample = null;
+    let testCompleted = false;
+    let incorrectExamples = [];
+
+    // Улучшенная генерация примеров с равномерным распределением ответов
+    function generateExample() {
+        // Выбираем случайный ответ от 1 до 10
+        const answer = Math.floor(Math.random() * 10) + 1;
+        let a, b, op;
+
+        if (answer === 1) {
+            // Только вычитание для ответа 1
+            a = Math.floor(Math.random() * 9) + 2; // 2-10
+            b = a - 1;
+            op = '-';
+        } else if (answer === 10) {
+            // Только сложение для ответа 10
+            a = Math.floor(Math.random() * 9) + 1; // 1-9
+            b = 10 - a;
+            op = '+';
+        } else {
+            // Для ответов 2-9: равная вероятность операций
+            if (Math.random() > 0.5) {
+                // Сложение
+                a = Math.floor(Math.random() * (answer - 1)) + 1; // 1 до answer-1
+                b = answer - a;
+                op = '+';
+            } else {
+                // Вычитание
+                a = Math.floor(Math.random() * (10 - answer)) + answer + 1; // answer+1 до 10
+                b = a - answer;
+                op = '-';
+            }
+        }
+
+        return { a, b, op, answer };
+    }
+
+    function startTest(type) {
+        currentTestType = type;
+        attemptCount = 0;
+        correctCount = 0;
+        remainingTime = 60;
+        timerStarted = false;
+        isTestActive = true;
+        testCompleted = false;
+        lastExample = null;
+        incorrectExamples = [];
+
+        document.getElementById('introStage').style.display = 'none';
+        document.getElementById('testStage').style.display = 'block';
+        document.getElementById('resultsStage').style.display = 'none';
+        document.getElementById('finalScreen').style.display = 'none';
+
+        const title = type === 'start' ? 'Замер СТАРТ' : 'Замер ФИНИШ';
+        document.getElementById('testTitle').textContent = title;
+        document.getElementById('counterDisplay').textContent = 'Примеров: 0';
+        document.getElementById('timerDisplay').textContent = '01:00';
+
+        const container = document.getElementById('examplesContainer');
+        container.innerHTML = `
+            <div class="example">
+                <span id="exampleText">...</span>
+                <input type="number" id="answerInput" autofocus min="1" max="99" autocomplete="off">
+            </div>
+        `;
+
+        answerInput = document.getElementById('answerInput');
+        answerInput.value = '';
+        
+        answerInput.removeEventListener('keypress', handleAnswerInput);
+        answerInput.removeEventListener('blur', handleBlur);
+        
+        answerInput.addEventListener('keypress', handleAnswerInput);
+        answerInput.addEventListener('blur', handleBlur);
+        
+        setTimeout(() => {
+            answerInput.focus();
+            nextExample();
+        }, 100);
+    }
+
+    function handleAnswerInput(e) {
+        if (e.key === 'Enter') {
+            processAnswer();
+        }
+    }
+
+    function handleBlur() {
+        const val = parseInt(this.value);
+        if (!isNaN(val) && val >= 1 && val <= 99) {
+            processAnswer();
+        }
+    }
+
+    function nextExample() {
+        if (!isTestActive || testCompleted) return;
+        
+        let newExample;
+        let attempts = 0;
+        do {
+            newExample = generateExample();
+            attempts++;
+            // Проверка на корректность и повторение
+            if (newExample.answer < 1 || newExample.answer > 10) continue;
+            if (newExample.op === '-' && newExample.a <= newExample.b) continue;
+        } while (attempts < 10 && lastExample === `${newExample.a}${newExample.op}${newExample.b}`);
+        
+        currentExample = newExample;
+        lastExample = `${currentExample.a}${currentExample.op}${currentExample.b}`;
+        
+        document.getElementById('exampleText').textContent = `${currentExample.a} ${currentExample.op} ${currentExample.b} =`;
+        if (answerInput) {
+            answerInput.value = '';
+            answerInput.focus();
+        }
+    }
+
+    function processAnswer() {
+        if (!isTestActive || testCompleted || !currentExample || !answerInput) return;
+
+        const userValue = parseInt(answerInput.value);
+        if (isNaN(userValue)) return;
+
+        attemptCount++;
+        document.getElementById('counterDisplay').textContent = `Примеров: ${attemptCount}`;
+
+        if (userValue === currentExample.answer) {
+            correctCount++;
+        } else {
+            incorrectExamples.push({
+                example: `${currentExample.a} ${currentExample.op} ${currentExample.b} = ?`,
+                correctAnswer: currentExample.answer,
+                userAnswer: userValue
+            });
+        }
+
+        if (!timerStarted) {
+            timerStarted = true;
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        nextExample();
+    }
+
+    function updateTimer() {
+        if (!isTestActive || testCompleted) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            return;
+        }
+
+        remainingTime--;
+        const mins = Math.floor(remainingTime / 60);
+        const secs = remainingTime % 60;
+        document.getElementById('timerDisplay').textContent = 
+            `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+        if (remainingTime <= 0) {
+            endTest();
+        }
+    }
+
+    function endTest() {
+        if (testCompleted) return;
+        
+        testCompleted = true;
+        isTestActive = false;
+        
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        
+        saveResult(currentTestType, correctCount);
+        showFinalScreen();
+    }
+
+    function showFinalScreen() {
+        document.getElementById('testStage').style.display = 'none';
+        document.getElementById('finalAttemptCount').textContent = attemptCount;
+        document.getElementById('finalCorrectCount').textContent = correctCount;
+
+        let title = '🐱 Замер завершён!';
+        let message = `Ты решил(а) <b>${attemptCount}</b> примеров за минуту.`;
+
+        if (currentTestType === 'start') {
+            title = '✅ Замер СТАРТ — готово!';
+            message += '<br>Теперь потренируйся и сделай замер ФИНИШ!';
+        }
+
+        document.getElementById('finalTitle').textContent = title;
+        document.getElementById('finalMessage').innerHTML = message;
+
+        // Показываем ошибки
+        showIncorrectExamples();
+        
+        document.getElementById('finalScreen').style.display = 'flex';
+    }
+
+    function showIncorrectExamples() {
+        const errorsSection = document.getElementById('errorsSection');
+        const errorsList = document.getElementById('errorsList');
+        
+        if (incorrectExamples.length > 0) {
+            errorsSection.style.display = 'block';
+            errorsList.innerHTML = incorrectExamples.map(error => `
+                <div class="error-item">
+                    <div class="error-example">${error.example}</div>
+                    <div class="error-answer">Правильно: ${error.correctAnswer}</div>
+                </div>
+            `).join('');
+        } else {
+            errorsSection.style.display = 'none';
+        }
+    }
+
+    function saveResult(type, count) {
+        try {
+            const results = getResults();
+            const newResult = {
+                date: new Date().toLocaleDateString('ru-RU'),
+                time: new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'}),
+                count: count,
+                type: type,
+                timestamp: Date.now()
+            };
+            results.push(newResult);
+            if (results.length > 20) results.shift();
+            localStorage.setItem('spidometrResults', JSON.stringify(results));
+        } catch(e) {
+            console.error('Не удалось сохранить', e);
+        }
+    }
+
+    function getResults() {
+        try {
+            const data = localStorage.getItem('spidometrResults');
+            return data ? JSON.parse(data) : [];
+        } catch(e) {
+            return [];
+        }
+    }
+
+    function showResults() {
+        const results = getResults();
+        const tbody = document.getElementById('resultsTableBody');
+
+        if (results.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" class="no-results">Пока нет результатов</td></tr>`;
+        } else {
+            results.sort((a, b) => b.timestamp - a.timestamp);
+            tbody.innerHTML = results.map(r => `
+                <tr>
+                    <td>${r.date}<br><small>${r.time}</small></td>
+                    <td><b>${r.count}</b></td>
+                    <td>${r.type === 'start' ? 'СТАРТ' : 'ФИНИШ'}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('introStage').style.display = 'none';
+        document.getElementById('resultsStage').style.display = 'block';
+    }
+
+    function backToMenu() {
+        document.getElementById('resultsStage').style.display = 'none';
+        document.getElementById('introStage').style.display = 'block';
+    }
+
+    function backToMenuFromFinal() {
+        document.getElementById('finalScreen').style.display = 'none';
+        document.getElementById('introStage').style.display = 'block';
+    }
+
+    window.onload = function() {
+        document.getElementById('introStage').style.display = 'block';
+    };
+</script>
+
+</body>
+</html>

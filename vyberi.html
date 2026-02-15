@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер по математике «Выбери верный ответ»</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #e0f7fa;
+            color: #000;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            background-color: #f5f5dc;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 700px;
+            margin: auto;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #5d4037;
+        }
+        .level-select {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+        .level-btn {
+            padding: 30px 40px;
+            font-size: 1.8em;
+            border-radius: 20px;
+            border: 3px solid #5d4037;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #5d4037;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 180px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .level-btn:hover {
+            background-color: rgba(93, 64, 55, 0.7);
+            color: #ffffff;
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        .level-desc {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.4em;
+            border: 2px solid #5d4037;
+        }
+        #instruction {
+            font-size: 1.5em;
+            margin: 20px 0;
+            color: #000;
+        }
+        #question {
+            font-size: 2.8em;
+            margin: 25px 0;
+            padding: 15px 25px;
+            border: 3px dashed #5d4037;
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #000;
+            border-radius: 20px;
+            min-width: 150px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        .draggable {
+            cursor: move;
+        }
+        .drop-zone {
+            border-radius: 20px;
+            padding: 25px 15px;
+            margin: 15px;
+            min-height: 120px;
+            display: inline-block;
+            width: 120px;
+            vertical-align: top;
+            font-size: 2.2em;
+            color: #fff;
+            transition: all 0.3s;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        .drop-zone:hover {
+            opacity: 0.85;
+            transform: scale(1.08);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        #answer5 { background-color: #6d4c41; }
+        #answer6 { background-color: #8bc34a; }
+        #answer7 { background-color: #4caf50; }
+        #answer8 { background-color: #ff9800; }
+        #answer9 { background-color: #2196f3; }
+        #answer10 { background-color: #9c27b0; }
+        #answerOther { background-color: #a1887f; }
+        
+        .button {
+            display: inline-block;
+            padding: 25px 40px;
+            margin: 15px;
+            font-size: 2em;
+            border-radius: 20px;
+            border: 3px solid #5d4037;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #5d4037;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s, transform 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .button:hover {
+            background-color: rgba(93, 64, 55, 0.7);
+            color: #ffffff;
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 2em;
+        }
+        #gift {
+            display: none;
+            margin-top: 20px;
+        }
+        #finalResult {
+            font-size: 2em;
+            margin: 20px 0;
+        }
+        .hidden {
+            display: none;
+        }
+        #incorrectList {
+            margin-top: 25px;
+            font-size: 1.5em;
+            color: #d32f2f;
+            text-align: left;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            border: 2px solid #d32f2f;
+        }
+        #timer {
+            font-size: 2em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        #totalTime {
+            font-size: 3em;
+            font-weight: bold;
+        }
+        #totalTimeLabel {
+            font-size: 2.2em;
+            margin: 20px 0;
+        }
+        #congratulations {
+            font-size: 2.5em;
+            color: #4caf50;
+            margin-bottom: 20px;
+        }
+        #retryIncorrectBtn {
+            font-size: 1.6em;
+            padding: 20px 35px;
+            margin-top: 25px;
+        }
+        #retryBtn {
+            font-size: 1.6em;
+            padding: 20px 35px;
+            margin-top: 15px;
+        }
+        .progress-bar {
+            width: 100%;
+            background-color: #ddd;
+            border-radius: 15px;
+            margin: 25px 0;
+            overflow: hidden;
+            height: 40px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50 0%, #8bc34a 100%);
+            text-align: center;
+            line-height: 40px;
+            color: white;
+            font-size: 1.4em;
+            font-weight: bold;
+            transition: width 0.4s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="startScreen">
+        <h1>ВЫБЕРИ ВЕРНЫЙ ОТВЕТ</h1>
+        <div id="instruction">Выбери уровень:</div>
+        
+        <div class="level-select">
+            <button class="level-btn" id="level1Btn">
+                УРОВЕНЬ 1<br><small>(ответы 5, 7, 9)</small>
+            </button>
+            <button class="level-btn" id="level2Btn">
+                УРОВЕНЬ 2<br><small>(ответы 6, 8, 10)</small>
+            </button>
+        </div>
+        
+        <div class="level-desc">
+            Перетащи пример к правильному ответу.<br>
+            Если ответа нет среди кнопок — перетащи в зону «Другой».
+        </div>
+    </div>
+
+    <div class="container hidden" id="training">
+        <div id="levelInfo" style="font-size: 1.8em; margin-bottom: 10px; font-weight: bold;"></div>
+        <div id="timer">Время: <span id="time">0</span> сек</div>
+        <div class="progress-bar">
+            <div class="progress" id="progress" style="width: 0%">Вопрос 1 из 12</div>
+        </div>
+        <div id="question" class="draggable"></div>
+        <div id="dropZones">
+            <!-- Зоны для ответов будут добавлены динамически -->
+        </div>
+        <div id="result"></div>
+    </div>
+
+    <div class="container hidden" id="endScreen">
+        <h2 id="congratulations">Результаты тренировки</h2>
+        <p id="levelResult" style="font-size: 1.8em; margin-bottom: 15px; font-weight: bold;"></p>
+        <p id="finalResult"></p>
+        <p id="totalTimeLabel">Общее время: <span id="totalTime"></span> сек</p>
+        <div id="gift">
+            <img src="https://img.icons8.com/color/96/000000/star.png" alt="Звезда" />
+        </div>
+        <div id="incorrectList"></div>
+        <button id="retryIncorrectBtn" class="button hidden">ИСПРАВИТЬ ОШИБКИ</button>
+        <button id="retryBtn" class="button">НОВАЯ ТРЕНИРОВКА</button>
+    </div>
+
+    <script>
+        const totalQuestions = 12;
+        let currentQuestion = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let startTime = 0;
+        let timerInterval = null;
+        let questions = [];
+        let incorrectQuestions = [];
+        let incorrectAnswers = [];
+        let currentLevel = 1;
+        let availableAnswers = [];
+
+        // Настройка уровней
+        const levels = {
+            1: { 
+                name: "Уровень 1", 
+                answers: [5, 7, 9]
+            },
+            2: { 
+                name: "Уровень 2", 
+                answers: [6, 8, 10]
+            }
+        };
+
+        // Сразу начинаем тренировку при выборе уровня
+        document.getElementById('level1Btn').onclick = () => startTraining(1);
+        document.getElementById('level2Btn').onclick = () => startTraining(2);
+        document.getElementById('retryBtn').onclick = resetToStartScreen;
+        document.getElementById('retryIncorrectBtn').onclick = retryIncorrectQuestions;
+
+        function resetToStartScreen() {
+            // Полная очистка состояния
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            startTime = 0;
+            
+            // Очищаем блок с ошибками
+            document.getElementById('incorrectList').innerHTML = '';
+            document.getElementById('gift').style.display = 'none';
+            
+            // Скрываем все экраны кроме стартового
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('training').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        function startTraining(level) {
+            // Останавливаем любой предыдущий таймер
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            currentLevel = level;
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('training').classList.remove('hidden');
+            
+            // Полный сброс счётчиков
+            currentQuestion = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            incorrectQuestions = [];
+            incorrectAnswers = [];
+            
+            // Определяем доступные ответы
+            availableAnswers = [...levels[currentLevel].answers];
+            
+            // Генерируем вопросы — СТРОГИЙ БАЛАНС И РАВНОМЕРНОЕ РАСПРЕДЕЛЕНИЕ
+            questions = generateQuestionsPerfect();
+            
+            // Запускаем таймер
+            startTime = Date.now();
+            document.getElementById('time').innerText = '0';
+            startTimer();
+            
+            // Обновляем интерфейс
+            document.getElementById('levelInfo').innerText = levels[currentLevel].name;
+            createDropZones();
+            updateProgress();
+            showQuestion();
+        }
+
+        function createDropZones() {
+            const dropZonesContainer = document.getElementById('dropZones');
+            dropZonesContainer.innerHTML = '';
+            
+            // Сортируем ответы
+            const sortedAnswers = [...availableAnswers].sort((a, b) => a - b);
+            
+            sortedAnswers.forEach(answer => {
+                const zone = document.createElement('div');
+                zone.className = 'drop-zone';
+                zone.id = `answer${answer}`;
+                zone.ondrop = function(event) { drop(event, answer); };
+                zone.ondragover = allowDrop;
+                zone.innerText = answer;
+                dropZonesContainer.appendChild(zone);
+            });
+            
+            // Зона "Другой ответ"
+            const otherZone = document.createElement('div');
+            otherZone.className = 'drop-zone';
+            otherZone.id = 'answerOther';
+            otherZone.ondrop = function(event) { drop(event, null); };
+            otherZone.ondragover = allowDrop;
+            otherZone.innerText = 'Другой';
+            dropZonesContainer.appendChild(otherZone);
+        }
+
+        // ИДЕАЛЬНАЯ ГЕНЕРАЦИЯ: равномерное распределение + строгий баланс 6+6
+        function generateQuestionsPerfect() {
+            const allAnswers = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+            const otherAnswers = allAnswers.filter(a => !availableAnswers.includes(a));
+            
+            // Создаём шаблоны с ответами в равномерном порядке
+            const templates = [];
+            
+            if (currentLevel === 1) {
+                // Уровень 1: чередуем ответы 5,7,9 + другие
+                const baseAnswers = [5, 7, 9];
+                for (let i = 0; i < 3; i++) {
+                    templates.push({ answer: baseAnswers[0], type: i === 0 ? '+' : (i === 1 ? '+' : '-') });
+                    templates.push({ answer: baseAnswers[1], type: i === 0 ? '+' : (i === 1 ? '-' : '-') });
+                    templates.push({ answer: baseAnswers[2], type: i === 0 ? '+' : (i === 1 ? '+' : '-') });
+                }
+                // Добавляем 3 других ответа с балансом
+                templates.push({ answer: getRandomOther(), type: '+' });
+                templates.push({ answer: getRandomOther(), type: '-' });
+                templates.push({ answer: getRandomOther(), type: '-' });
+            } else {
+                // Уровень 2: чередуем ответы 6,8,10 + другие (10 только сложение!)
+                templates.push({ answer: 6, type: '+' });
+                templates.push({ answer: 8, type: '+' });
+                templates.push({ answer: 10, type: '+' }); // 10 только сложение
+                
+                templates.push({ answer: 6, type: '-' });
+                templates.push({ answer: 8, type: '-' });
+                templates.push({ answer: 10, type: '+' }); // 10 только сложение
+                
+                templates.push({ answer: 6, type: '-' });
+                templates.push({ answer: 8, type: '-' });
+                templates.push({ answer: 10, type: '+' }); // 10 только сложение
+                
+                // Добавляем 3 других ответа с балансом
+                templates.push({ answer: getRandomOther(), type: '+' });
+                templates.push({ answer: getRandomOther(), type: '-' });
+                templates.push({ answer: getRandomOther(), type: '-' });
+            }
+            
+            // Перемешиваем шаблоны ОДИН раз качественно
+            const shuffledTemplates = shuffleArray(templates);
+            
+            // Генерируем конкретные примеры из шаблонов
+            const questions = shuffledTemplates.map(template => {
+                if (template.type === '+') {
+                    return createAdditionExample(template.answer);
+                } else {
+                    return createSubtractionExample(template.answer);
+                }
+            });
+            
+            return questions;
+            
+            // Вспомогательные функции
+            function getRandomOther() {
+                return otherAnswers[Math.floor(Math.random() * otherAnswers.length)];
+            }
+            
+            function createAdditionExample(answer) {
+                // Для ответа 10: только варианты без нуля
+                if (answer === 10) {
+                    const pairs = [[1,9],[2,8],[3,7],[4,6],[5,5],[6,4],[7,3],[8,2],[9,1]];
+                    const pair = pairs[Math.floor(Math.random() * pairs.length)];
+                    return { question: `${pair[0]} + ${pair[1]}`, answer: answer, type: '+' };
+                }
+                const num1 = Math.floor(Math.random() * (answer - 1)) + 1;
+                const num2 = answer - num1;
+                return { question: `${num1} + ${num2}`, answer: answer, type: '+' };
+            }
+            
+            function createSubtractionExample(answer) {
+                // Для ответа 10 вычитание НЕ генерируется (но на всякий случай защита)
+                if (answer === 10) {
+                    // Возвращаем сложение как fallback (хотя в шаблонах для 10 нет вычитания)
+                    return createAdditionExample(10);
+                }
+                // Гарантируем, что вычитаемое НЕ будет 0
+                const maxAdd = 10 - answer;
+                if (maxAdd === 0) {
+                    // Если нельзя добавить ничего, возвращаем простой пример
+                    return { question: `${answer} - 0`, answer: answer, type: '-' };
+                }
+                const add = Math.floor(Math.random() * maxAdd) + 1; // минимум 1!
+                const num1 = answer + add;
+                const num2 = num1 - answer;
+                return { question: `${num1} - ${num2}`, answer: answer, type: '-' };
+            }
+        }
+
+        function shuffleArray(array) {
+            const result = [...array];
+            for (let i = result.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [result[i], result[j]] = [result[j], result[i]];
+            }
+            return result;
+        }
+
+        function showQuestion() {
+            if (currentQuestion < questions.length) {
+                document.getElementById('question').innerText = questions[currentQuestion].question;
+                document.getElementById('question').setAttribute('draggable', true);
+                document.getElementById('question').ondragstart = drag;
+            } else {
+                endTraining();
+            }
+        }
+
+        function drag(event) {
+            event.dataTransfer.setData("text", questions[currentQuestion].answer.toString());
+        }
+
+        function allowDrop(event) {
+            event.preventDefault();
+        }
+
+        function drop(event, expectedAnswer) {
+            event.preventDefault();
+            const correctAnswer = questions[currentQuestion].answer;
+            const isCorrect = (expectedAnswer === null && !availableAnswers.includes(correctAnswer)) || 
+                             (expectedAnswer !== null && expectedAnswer === correctAnswer);
+
+            if (isCorrect) {
+                correctAnswers++;
+            } else {
+                wrongAnswers++;
+                incorrectQuestions.push(questions[currentQuestion].question);
+                incorrectAnswers.push({
+                    question: questions[currentQuestion].question,
+                    answer: correctAnswer
+                });
+            }
+            
+            currentQuestion++;
+            updateProgress();
+            showQuestion();
+        }
+
+        function updateProgress() {
+            const progress = document.getElementById('progress');
+            const percentage = Math.round((currentQuestion / totalQuestions) * 100);
+            progress.style.width = percentage + '%';
+            progress.innerText = `Вопрос ${currentQuestion + 1} из ${totalQuestions}`;
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (startTime) {
+                    const seconds = Math.floor((Date.now() - startTime) / 1000);
+                    document.getElementById('time').innerText = seconds;
+                }
+            }, 1000);
+        }
+
+        function endTraining() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            document.getElementById('training').classList.add('hidden');
+            document.getElementById('endScreen').classList.remove('hidden');
+            
+            const totalTime = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('totalTime').innerText = totalTime;
+            document.getElementById('levelResult').innerText = levels[currentLevel].name;
+            
+            if (wrongAnswers === 0) {
+                document.getElementById('gift').style.display = 'block';
+                document.getElementById('finalResult').innerHTML = `Правильных ответов: ${correctAnswers}<br>Неправильных ответов: ${wrongAnswers}<br><strong>Отлично! Молодец!</strong>`;
+                document.getElementById('retryIncorrectBtn').classList.add('hidden');
+            } else {
+                document.getElementById('finalResult').innerHTML = `Правильных ответов: ${correctAnswers}<br>Неправильных ответов: ${wrongAnswers}`;
+                document.getElementById('incorrectList').innerHTML = "<strong>Ошибки, которые нужно исправить:</strong><br>" + 
+                    incorrectQuestions.map((q, i) => `${q} = ${incorrectAnswers[i].answer}`).join("<br>");
+                document.getElementById('retryIncorrectBtn').classList.remove('hidden');
+            }
+        }
+
+        function retryIncorrectQuestions() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('training').classList.remove('hidden');
+            
+            currentQuestion = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            
+            // Создаём вопросы только из ошибок
+            questions = incorrectAnswers.map(item => ({
+                question: item.question,
+                answer: item.answer,
+                type: item.question.includes('+') ? '+' : '-'
+            }));
+            
+            // Если нет ошибок — возвращаем на старт
+            if (questions.length === 0) {
+                resetToStartScreen();
+                return;
+            }
+            
+            incorrectQuestions = [];
+            incorrectAnswers = [];
+            
+            startTime = Date.now();
+            document.getElementById('time').innerText = '0';
+            startTimer();
+            
+            document.getElementById('levelInfo').innerText = `${levels[currentLevel].name} (исправление ошибок)`;
+            createDropZones();
+            updateProgress();
+            showQuestion();
+        }
+    </script>
+</body>
+</html>

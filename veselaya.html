@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Математика для детей</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Comic Neue', cursive;
+            background: linear-gradient(135deg, #f0f8ff, #e6f7ff, #f5f5f0);
+            color: #2c3e50;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50px;
+            animation: floatCloud 20s infinite linear;
+        }
+        
+        .cloud:before, .cloud:after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+        }
+        
+        @keyframes floatCloud {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(calc(100vw + 100px)); }
+        }
+        
+        header {
+            text-align: center;
+            padding: 15px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(173, 216, 230, 0.3);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            border: 3px solid #87ceeb;
+        }
+        
+        h1 {
+            font-family: 'Lobster', cursive;
+            font-size: 2.8rem;
+            color: #2c5282;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 1px;
+            margin: 10px 0;
+            padding: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: #4a5568;
+            margin-top: 5px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            align-items: stretch;
+        }
+        
+        .math-section {
+            flex: 2;
+            min-width: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(135, 206, 235, 0.2);
+            border: 3px solid #87ceeb;
+            min-height: 250px;
+        }
+        
+        .math-example {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-size: 4.5rem;
+            font-weight: bold;
+            color: #2c5282;
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            border-radius: 25px;
+            border: 3px solid #87ceeb;
+            width: 100%;
+            box-shadow: 0 8px 20px rgba(135, 206, 235, 0.3);
+        }
+        
+        .math-number {
+            padding: 0 10px;
+            min-width: 90px;
+            text-align: center;
+        }
+        
+        .math-operator {
+            font-size: 4.5rem;
+            color: #4682b4;
+            padding: 0 10px;
+        }
+        
+        .math-equals {
+            font-size: 4.5rem;
+            color: #4682b4;
+            padding: 0 15px;
+        }
+        
+        .math-question {
+            color: #d2691e;
+            background: #f0e68c;
+            padding: 12px 22px;
+            border-radius: 18px;
+            border: 3px dashed #d2b48c;
+            min-width: 85px;
+            text-align: center;
+            font-size: 4.5rem;
+            animation: bounce 2s infinite ease-in-out;
+        }
+        
+        .options-section {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 8px 25px rgba(135, 206, 235, 0.2);
+            border: 3px solid #87ceeb;
+            justify-content: center;
+        }
+        
+        .option {
+            background: linear-gradient(135deg, #e6f7ff, #f0f8ff);
+            border: 3px solid #87ceeb;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #2c5282;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            font-family: 'Comic Neue', cursive;
+        }
+        
+        .option:hover {
+            background: linear-gradient(135deg, #d1ecf1, #e3f2fd);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(70, 130, 180, 0.3);
+            border-color: #4682b4;
+        }
+        
+        .progress-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(173, 216, 230, 0.3);
+            border: 3px solid #87ceeb;
+        }
+        
+        .progress {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #4a5568;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: #e6f7ff;
+            border-radius: 6px;
+            margin-top: 10px;
+            overflow: hidden;
+            border: 1px solid #b0e0e6;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #87ceeb, #4682b4);
+            width: 8.33%;
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+        
+        .result {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(240, 248, 255, 0.98);
+            z-index: 100;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .result-content {
+            background: linear-gradient(135deg, #ffffff, #f0f8ff);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(70, 130, 180, 0.25);
+            border: 4px solid #87ceeb;
+        }
+        
+        .result h2 {
+            font-family: 'Lobster', cursive;
+            font-size: 3rem;
+            color: #2c5282;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result p {
+            font-size: 1.5rem;
+            margin: 15px 0;
+            color: #4a5568;
+        }
+        
+        .score {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #2c5282;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(135deg, #e6f7ff, #f0f8ff);
+            padding: 20px;
+            border-radius: 20px;
+            border: 3px solid #87ceeb;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .emoji {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite ease-in-out;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(135deg, #87ceeb, #4682b4);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 18px 45px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 18px rgba(70, 130, 180, 0.3);
+            font-family: 'Comic Neue', cursive;
+        }
+        
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(70, 130, 180, 0.4);
+            background: linear-gradient(135deg, #4682b4, #2c5282);
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .correct {
+            animation: pulse 0.5s ease;
+            background: linear-gradient(135deg, #d4edda, #c3e6cb) !important;
+            border-color: #28a745 !important;
+            color: #155724;
+        }
+        
+        .incorrect {
+            animation: shake 0.5s ease;
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb) !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .math-section, .options-section {
+                min-width: 100%;
+                padding: 25px;
+            }
+            
+            .math-section {
+                min-height: 200px;
+                flex: none;
+            }
+            
+            .math-example {
+                font-size: 3.5rem;
+                padding: 20px;
+                gap: 12px;
+            }
+            
+            .math-operator, .math-equals {
+                font-size: 3.5rem;
+            }
+            
+            .math-number {
+                min-width: 70px;
+            }
+            
+            .math-question {
+                font-size: 3.5rem;
+                padding: 10px 18px;
+                min-width: 70px;
+            }
+            
+            .option {
+                font-size: 2.5rem;
+                padding: 12px;
+            }
+            
+            .result-content {
+                padding: 30px;
+            }
+            
+            .result h2 {
+                font-size: 2.5rem;
+            }
+            
+            .score {
+                font-size: 3.2rem;
+            }
+            
+            .emoji {
+                font-size: 4rem;
+            }
+            
+            .progress-container {
+                margin: 20px auto;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .math-section {
+                min-height: 180px;
+                padding: 20px;
+            }
+            
+            .math-example {
+                font-size: 2.8rem;
+                padding: 15px;
+                gap: 10px;
+            }
+            
+            .math-operator, .math-equals {
+                font-size: 2.8rem;
+            }
+            
+            .math-number {
+                min-width: 60px;
+            }
+            
+            .math-question {
+                font-size: 2.8rem;
+                padding: 8px 15px;
+                min-width: 60px;
+            }
+            
+            .option {
+                font-size: 2.2rem;
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .restart-btn {
+                padding: 15px 35px;
+                font-size: 1.2rem;
+            }
+            
+            .score {
+                font-size: 2.8rem;
+            }
+            
+            .emoji {
+                font-size: 3.5rem;
+            }
+        }
+        
+        @media (max-width: 380px) {
+            .math-example {
+                font-size: 2.5rem;
+                gap: 8px;
+            }
+            
+            .math-operator, .math-equals {
+                font-size: 2.5rem;
+            }
+            
+            .math-number {
+                min-width: 50px;
+            }
+            
+            .math-question {
+                font-size: 2.5rem;
+                padding: 6px 12px;
+                min-width: 50px;
+            }
+            
+            .option {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Облачный фон -->
+    <div class="clouds" id="clouds"></div>
+    
+    <header>
+        <h1>Весёлая математика</h1>
+        <div class="subtitle">Сложение и вычитание в пределах 10</div>
+    </header>
+    
+    <div class="container">
+        <div class="math-section">
+            <div class="math-example" id="math-example">
+                <!-- Математический пример будет сгенерирован через JavaScript -->
+            </div>
+        </div>
+        
+        <div class="options-section" id="options-section">
+            <!-- Варианты ответов будут сгенерированы через JavaScript -->
+        </div>
+    </div>
+    
+    <div class="progress-container">
+        <div class="progress">
+            <p>Пример <span id="current">1</span> из 12</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="result" id="result">
+        <div class="result-content">
+            <div class="emoji" id="emoji">🎉</div>
+            <h2>Молодец!</h2>
+            <p>Ты решил все примеры!</p>
+            <p>Правильных ответов:</p>
+            <div class="score"><span id="final-score">0</span> из 12</div>
+            <button class="restart-btn" id="restart-btn">Играть снова</button>
+        </div>
+    </div>
+    
+    <script>
+        // Создание облачного фона
+        function createClouds() {
+            const cloudsContainer = document.getElementById('clouds');
+            const cloudCount = 8;
+            
+            for (let i = 0; i < cloudCount; i++) {
+                const cloud = document.createElement('div');
+                cloud.classList.add('cloud');
+                
+                // Случайные параметры для облаков
+                const size = 60 + Math.random() * 80;
+                const posY = Math.random() * 80;
+                const duration = 30 + Math.random() * 40;
+                const delay = Math.random() * 20;
+                
+                cloud.style.width = `${size}px`;
+                cloud.style.height = `${size * 0.6}px`;
+                cloud.style.top = `${posY}%`;
+                cloud.style.animationDuration = `${duration}s`;
+                cloud.style.animationDelay = `${delay}s`;
+                
+                // Создание круглых частей облака
+                cloud.style.borderRadius = `${size * 0.3}px`;
+                
+                cloudsContainer.appendChild(cloud);
+            }
+        }
+        
+        // Генерация случайных примеров
+        function generateMathProblem() {
+            const operation = Math.random() > 0.5 ? '+' : '-';
+            let num1, num2, answer;
+            
+            if (operation === '+') {
+                num1 = Math.floor(Math.random() * 9) + 1; // 1-9
+                num2 = Math.floor(Math.random() * (10 - num1)) + 1; // 1-(10-num1)
+                answer = num1 + num2;
+            } else {
+                num2 = Math.floor(Math.random() * 9) + 1; // 1-9
+                num1 = Math.floor(Math.random() * (10 - num2)) + num2 + 1; // (num2+1)-10
+                answer = num1 - num2;
+            }
+            
+            return {
+                num1: num1,
+                num2: num2,
+                operation: operation,
+                problem: `${num1} ${operation} ${num2} = ?`,
+                answer: answer,
+                options: generateOptions(answer)
+            };
+        }
+        
+        // Генерация вариантов ответов
+        function generateOptions(correct) {
+            const options = [correct];
+            
+            // Добавляем 3 неверных варианта
+            while (options.length < 4) {
+                const option = Math.floor(Math.random() * 10) + 1;
+                if (!options.includes(option)) {
+                    options.push(option);
+                }
+            }
+            
+            // Перемешиваем варианты
+            return shuffleArray(options);
+        }
+        
+        // Перемешивание массива
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // Создание визуального представления примера
+        function createMathVisual(problem) {
+            const mathExample = document.getElementById('math-example');
+            mathExample.innerHTML = '';
+            
+            // Первое число
+            const num1Element = document.createElement('span');
+            num1Element.classList.add('math-number');
+            num1Element.textContent = problem.num1;
+            
+            // Знак операции
+            const operatorElement = document.createElement('span');
+            operatorElement.classList.add('math-operator');
+            operatorElement.textContent = problem.operation;
+            
+            // Второе число
+            const num2Element = document.createElement('span');
+            num2Element.classList.add('math-number');
+            num2Element.textContent = problem.num2;
+            
+            // Знак равенства
+            const equalsElement = document.createElement('span');
+            equalsElement.classList.add('math-equals');
+            equalsElement.textContent = '=';
+            
+            // Знак вопроса
+            const questionElement = document.createElement('span');
+            questionElement.classList.add('math-question');
+            questionElement.textContent = '?';
+            questionElement.id = 'question-element';
+            
+            mathExample.appendChild(num1Element);
+            mathExample.appendChild(operatorElement);
+            mathExample.appendChild(num2Element);
+            mathExample.appendChild(equalsElement);
+            mathExample.appendChild(questionElement);
+        }
+        
+        // Игровая логика
+        let problems = [];
+        let currentProblemIndex = 0;
+        let score = 0;
+        
+        function initGame() {
+            problems = [];
+            for (let i = 0; i < 12; i++) {
+                problems.push(generateMathProblem());
+            }
+            
+            currentProblemIndex = 0;
+            score = 0;
+            updateProgressBar();
+            displayProblem();
+        }
+        
+        function updateProgressBar() {
+            const progress = (currentProblemIndex / 12) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+        }
+        
+        function displayProblem() {
+            const problem = problems[currentProblemIndex];
+            document.getElementById('current').textContent = currentProblemIndex + 1;
+            
+            createMathVisual(problem);
+            updateProgressBar();
+            
+            const optionsSection = document.getElementById('options-section');
+            optionsSection.innerHTML = '';
+            
+            problem.options.forEach(option => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => checkAnswer(option, problem.answer));
+                optionsSection.appendChild(optionElement);
+            });
+        }
+        
+        function checkAnswer(selected, correct) {
+            const options = document.querySelectorAll('.option');
+            
+            // Находим выбранный вариант и правильный ответ
+            let selectedElement, correctElement;
+            options.forEach(option => {
+                if (parseInt(option.textContent) === selected) {
+                    selectedElement = option;
+                }
+                if (parseInt(option.textContent) === correct) {
+                    correctElement = option;
+                }
+            });
+            
+            // Получаем элемент знака вопроса
+            const questionElement = document.getElementById('question-element');
+            
+            // Проверяем ответ
+            if (selected === correct) {
+                selectedElement.classList.add('correct');
+                score++;
+                
+                // Меняем знак вопроса на правильный ответ
+                if (questionElement) {
+                    questionElement.textContent = correct;
+                    questionElement.style.background = '#d4edda';
+                    questionElement.style.color = '#155724';
+                    questionElement.style.border = '3px solid #28a745';
+                    questionElement.classList.remove('math-question');
+                }
+            } else {
+                selectedElement.classList.add('incorrect');
+                correctElement.classList.add('correct');
+                
+                // Меняем знак вопроса на правильный ответ
+                if (questionElement) {
+                    questionElement.textContent = correct;
+                    questionElement.style.background = '#d4edda';
+                    questionElement.style.color = '#155724';
+                    questionElement.style.border = '3px solid #28a745';
+                    questionElement.classList.remove('math-question');
+                }
+            }
+            
+            // Переходим к следующему вопросу через 1.5 секунды
+            setTimeout(() => {
+                currentProblemIndex++;
+                
+                if (currentProblemIndex < problems.length) {
+                    displayProblem();
+                } else {
+                    showResults();
+                }
+            }, 1500);
+        }
+        
+        function showResults() {
+            document.getElementById('final-score').textContent = score;
+            
+            // Выбираем эмодзи в зависимости от результата
+            const emojiElement = document.getElementById('emoji');
+            const percentage = (score / 12) * 100;
+            
+            if (percentage === 100) {
+                emojiElement.textContent = '🎉🏆🌟';
+            } else if (percentage >= 80) {
+                emojiElement.textContent = '🎉👍😊';
+            } else if (percentage >= 60) {
+                emojiElement.textContent = '👏😄';
+            } else {
+                emojiElement.textContent = '👍';
+            }
+            
+            document.getElementById('result').style.display = 'flex';
+        }
+        
+        // Инициализация игры
+        document.addEventListener('DOMContentLoaded', () => {
+            createClouds();
+            initGame();
+            
+            // Обработчик кнопки перезапуска
+            document.getElementById('restart-btn').addEventListener('click', () => {
+                document.getElementById('result').style.display = 'none';
+                initGame();
+            });
+        });
+    </script>
+</body>
+</html>

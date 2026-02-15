@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Математическая раскраска</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #e8f5e9; /* Светло-зеленый фон */
+      margin: 0;
+      padding: 15px 10px;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    
+    h1 {
+      color: #2e7d32; /* Темно-зеленый для заголовка */
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+      margin: 10px 0 15px;
+      font-size: clamp(22px, 5vw, 28px);
+      padding: 0 5px;
+      font-weight: 700;
+    }
+    
+    .instructions {
+      background: #c8e6c9; /* Светло-зеленый с оттенком */
+      padding: 12px 15px;
+      border-radius: 12px;
+      margin: 10px auto 15px;
+      max-width: 600px;
+      font-size: clamp(14px, 3.5vw, 16px);
+      color: #1b5e20; /* Темно-зеленый текст */
+      font-weight: 600;
+      border: 1px solid #81c784;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .best-time {
+      background: #bbdefb; /* Светло-голубой для лучшего времени */
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin: 5px auto 10px;
+      max-width: 600px;
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #0d47a1; /* Темно-синий текст */
+      font-weight: 600;
+      border: 1px solid #64b5f6;
+      display: none;
+    }
+    
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 10px auto;
+      position: relative;
+      max-width: 100%;
+    }
+    
+    canvas {
+      width: 100%;
+      max-width: 700px;
+      height: auto;
+      max-height: 650px;
+      border: 1px solid #2e7d32; /* Зеленая рамка */
+      cursor: pointer;
+      background: #f1f8e9; /* Очень светлый зеленый фон холста */
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+      touch-action: manipulation;
+    }
+    
+    canvas:hover {
+      transform: scale(1.01);
+    }
+    
+    .palette {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 15px auto;
+      padding: 12px;
+      background: #c8e6c9; /* Светло-зеленая палитра */
+      border-radius: 12px;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border: 1px solid #81c784;
+    }
+    
+    @media (max-width: 480px) {
+      .palette {
+        gap: 6px;
+        padding: 10px;
+      }
+    }
+    
+    .palette::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .color-btn {
+      width: clamp(40px, 12vw, 50px);
+      height: clamp(40px, 12vw, 50px);
+      border-radius: 50%;
+      border: 2px solid #e8f5e9; /* Светло-зеленый бордер */
+      font-weight: bold;
+      font-size: clamp(16px, 4vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+      transition: all 0.2s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .color-btn:hover, .color-btn:active {
+      transform: scale(1.12);
+    }
+    
+    .color-btn.selected {
+      border: 2px solid #1b5e20; /* Темно-зеленый бордер при выборе */
+      box-shadow: 0 0 0 3px #4caf50; /* Зеленое свечение */
+    }
+    
+    #confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      font-size: 1.5rem;
+      opacity: 0;
+      animation: fall 2s linear forwards;
+      z-index: 1001;
+    }
+    
+    @keyframes fall {
+      0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+    
+    .congrats {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, #f8fdf2 0%, #e8f5e9 100%);
+      padding: 40px 30px;
+      border: 3px solid #4CAF50;
+      border-radius: 20px;
+      font-size: clamp(22px, 5vw, 26px);
+      color: #2E7D32;
+      box-shadow: 0 10px 30px rgba(76, 175, 80, 0.15);
+      display: none;
+      z-index: 1000;
+      animation: pop 0.6s ease-out forwards;
+      text-align: center;
+      min-width: 320px;
+      max-width: 90%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.5;
+    }
+    
+    .congrats-title {
+      font-size: clamp(26px, 6vw, 32px);
+      font-weight: 700;
+      color: #388E3C;
+      margin-bottom: 25px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+    }
+    
+    .congrats-emoji {
+      font-size: clamp(32px, 7vw, 40px);
+      margin-bottom: 20px;
+      display: block;
+    }
+    
+    .time-result {
+      margin: 25px 0;
+      font-size: clamp(28px, 6vw, 36px);
+      font-weight: 700;
+      color: #e67e22;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+      background: rgba(255, 255, 255, 0.7);
+      padding: 15px 25px;
+      border-radius: 15px;
+      border: 2px dashed #FF9800;
+      display: inline-block;
+    }
+    
+    .best-time-result {
+      margin: 15px 0;
+      font-size: clamp(22px, 5vw, 28px);
+      font-weight: 600;
+      color: #1976d2;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 2px solid #64b5f6;
+      display: inline-block;
+    }
+    
+    .new-record {
+      margin: 15px 0;
+      font-size: clamp(24px, 5.5vw, 30px);
+      font-weight: 700;
+      color: #d32f2f;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+      animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .congrats-subtitle {
+      font-size: clamp(18px, 4vw, 22px);
+      color: #555;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    
+    .congrats-note {
+      font-size: clamp(14px, 3vw, 16px);
+      color: #777;
+      margin-top: 25px;
+      font-style: italic;
+      border-top: 1px solid #C8E6C9;
+      padding-top: 15px;
+    }
+    
+    .timer-hint {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #1b5e20; /* Темно-зеленый */
+      opacity: 0.7;
+      display: none;
+    }
+    
+    @keyframes pop {
+      0% { 
+        transform: translate(-50%, -50%) scale(0.7); 
+        opacity: 0; 
+      }
+      70% { 
+        transform: translate(-50%, -50%) scale(1.05); 
+      }
+      100% { 
+        transform: translate(-50%, -50%) scale(1); 
+        opacity: 1; 
+      }
+    }
+    
+    .restart-btn {
+      margin: 15px auto;
+      padding: 12px 25px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: clamp(16px, 3.5vw, 18px);
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+      transition: all 0.3s;
+      display: block;
+      min-width: 160px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    
+    .restart-btn:hover {
+      transform: scale(1.05);
+      background: #388E3C;
+      box-shadow: 0 6px 12px rgba(76, 175, 80, 0.4);
+    }
+    
+    .close-btn {
+      margin: 20px auto 0;
+      padding: 10px 20px;
+      background: transparent;
+      color: #4CAF50;
+      border: 2px solid #4CAF50;
+      border-radius: 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: clamp(14px, 3.5vw, 16px);
+      cursor: pointer;
+      transition: all 0.3s;
+      display: block;
+      min-width: 120px;
+      font-weight: 600;
+    }
+    
+    .close-btn:hover {
+      background: #4CAF50;
+      color: white;
+      transform: scale(1.05);
+    }
+    
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.85);
+      z-index: 999;
+      display: none;
+      backdrop-filter: blur(3px);
+    }
+  </style>
+</head>
+<body>
+  <h1>🐝 Математическая раскраска 🐝</h1>
+  <div class="instructions">Реши пример и выбери правильный ответ из палитры цветов!</div>
+  <div class="best-time" id="bestTimeDisplay">Твой лучший результат: <span id="bestTimeValue">-</span></div>
+  <div class="palette" id="palette"></div>
+  <div class="container">
+    <canvas id="hexCanvas" width="700" height="650"></canvas>
+    <div class="timer-hint" id="timerHint">⏱️ Таймер запущен!</div>
+  </div>
+  
+  <button class="restart-btn" id="restartBtn">🔄 Новая игра</button>
+  
+  <div class="congrats" id="congratsMsg">
+    <span class="congrats-emoji">🎉 🐝 🎉</span>
+    <div class="congrats-title">Отличная работа!</div>
+    <div>Ты правильно решил все примеры!</div>
+    
+    <div class="congrats-subtitle">Твое время:</div>
+    <div class="time-result" id="timeResult"></div>
+    
+    <div class="congrats-subtitle">Лучшее время:</div>
+    <div class="best-time-result" id="bestTimeResult"></div>
+    
+    <div class="new-record" id="newRecord" style="display: none;">🏆 НОВЫЙ РЕКОРД! 🏆</div>
+    
+    <div class="congrats-note">Время для родителей</div>
+    
+    <button class="close-btn" id="closeCongrats">Продолжить</button>
+  </div>
+  
+  <div class="overlay" id="overlay"></div>
+
+  <script>
+    const canvas = document.getElementById("hexCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const hexSize = 48;
+    const rows = 4;
+    const cols = 4;
+
+    const hexWidth = Math.sqrt(3) * hexSize;
+    const hexHeight = 2 * hexSize;
+    const vertDist = 0.75 * hexHeight;
+
+    let hexagons = [];
+    let selectedNumber = null;
+    let hoveredHex = null;
+    
+    // Исправленные цвета - 1 и 9 теперь разные
+    let colors = [
+      "#FF6B6B",   // 1: Ярко-красный (был #FFB347)
+      "#7CFC00",   // 2: Ярко-зеленый
+      "#00BFFF",   // 3: Глубокий голубой
+      "#DA70D6",   // 4: Орхидея
+      "#FF4500",   // 5: Оранжево-красный
+      "#4169E1",   // 6: Королевский синий
+      "#32CD32",   // 7: Лаймовый
+      "#9932CC",   // 8: Темный орхидейный
+      "#FFA500",   // 9: Яркий оранжевый (оставляем)
+      "#FFD700"    // 10: Золотой
+    ];
+    
+    let textColors = [
+      "#FFFFFF",   // 1: Белый на красном
+      "#000000",   // 2: Черный на ярко-зеленом
+      "#FFFFFF",   // 3: Белый на темно-синем
+      "#000000",   // 4: Черный на орхидее
+      "#FFFFFF",   // 5: Белый на оранжево-красном
+      "#FFFFFF",   // 6: Белый на королевском синем
+      "#000000",   // 7: Черный на лаймовом
+      "#FFFFFF",   // 8: Белый на темном орхидейном
+      "#000000",   // 9: Черный на оранжевом
+      "#000000"    // 10: Черный на золотом
+    ];
+
+    let startTime = null;
+    let timerInterval = null;
+    let elapsedTime = 0;
+    let isTimerRunning = false;
+    let firstClickDone = false;
+    
+    let usedProblems = new Set();
+    
+    // Хранение лучшего времени в localStorage
+    const BEST_TIME_KEY = 'mathColoringBestTime';
+    let bestTime = localStorage.getItem(BEST_TIME_KEY) ? parseInt(localStorage.getItem(BEST_TIME_KEY)) : null;
+
+    function resizeCanvas() {
+      const container = document.querySelector('.container');
+      const maxWidth = Math.min(700, window.innerWidth - 40);
+      const maxHeight = Math.min(650, window.innerHeight * 0.6);
+      
+      const scale = Math.min(maxWidth / 700, maxHeight / 650);
+      const newWidth = 700 * scale;
+      const newHeight = 650 * scale;
+      
+      canvas.style.width = newWidth + 'px';
+      canvas.style.height = newHeight + 'px';
+      canvas.width = newWidth;
+      canvas.height = newHeight;
+      
+      initHexagons();
+      drawAll();
+    }
+
+    function generateAdditionProblem() {
+      let a, b, result;
+      let problemString;
+      let attempts = 0;
+      
+      do {
+        a = Math.floor(Math.random() * 9) + 1; // 1-9
+        b = Math.floor(Math.random() * (10 - a)) + 1; // Чтобы сумма была 1-10
+        result = a + b;
+        problemString = `${a}+${b}`;
+        attempts++;
+        
+        if (attempts > 50) {
+          return null;
+        }
+      } while (usedProblems.has(problemString) || result > 10);
+      
+      usedProblems.add(problemString);
+      return { a, b, op: "+", result };
+    }
+
+    function generateSubtractionProblem() {
+      let a, b, result;
+      let problemString;
+      let attempts = 0;
+      
+      do {
+        a = Math.floor(Math.random() * 10) + 1; // 1-10
+        b = Math.floor(Math.random() * a) + 1; // Чтобы разность была 1-10 и неотрицательная
+        result = a - b;
+        problemString = `${a}-${b}`;
+        attempts++;
+        
+        if (attempts > 50) {
+          return null;
+        }
+      } while (usedProblems.has(problemString) || result <= 0);
+      
+      usedProblems.add(problemString);
+      return { a, b, op: "-", result };
+    }
+
+    function initHexagons() {
+      hexagons = [];
+      usedProblems.clear();
+      
+      const totalWidth = cols * hexWidth + ((cols - 1) * hexWidth) / 2;
+      const offsetX = (canvas.width - totalWidth) / 2 + hexWidth / 2;
+      const offsetY = canvas.height * 0.15;
+
+      // Создаем 8 примеров на сложение и 8 на вычитание
+      let additionProblems = [];
+      let subtractionProblems = [];
+      
+      // Генерируем 8 уникальных примеров на сложение
+      while (additionProblems.length < 8) {
+        let problem = generateAdditionProblem();
+        if (problem && !additionProblems.some(p => p.a === problem.a && p.b === problem.b)) {
+          additionProblems.push(problem);
+        }
+      }
+      
+      // Генерируем 8 уникальных примеров на вычитание
+      while (subtractionProblems.length < 8) {
+        let problem = generateSubtractionProblem();
+        if (problem && !subtractionProblems.some(p => p.a === problem.a && p.b === problem.b)) {
+          subtractionProblems.push(problem);
+        }
+      }
+      
+      // Объединяем все примеры
+      let allProblems = [...additionProblems, ...subtractionProblems];
+      
+      // Перемешиваем примеры
+      for (let i = allProblems.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [allProblems[i], allProblems[j]] = [allProblems[j], allProblems[i]];
+      }
+      
+      // Располагаем примеры на поле 4x4 (16 шестиугольников)
+      let problemIndex = 0;
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const x = col * hexWidth * 1.5 + offsetX;
+          const y = row * vertDist + (col % 2 === 0 ? 0 : vertDist / 2) + offsetY;
+          
+          const problem = allProblems[problemIndex];
+          hexagons.push({
+            x, y, problem, color: null, solved: false
+          });
+          problemIndex++;
+        }
+      }
+    }
+
+    function drawHexagon(x, y, size, fillColor = null, isHovered = false) {
+      const currentSize = isHovered ? size * 1.12 : size;
+
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const angle = Math.PI / 6 + (Math.PI / 3) * i;
+        const px = x + currentSize * Math.cos(angle);
+        const py = y + currentSize * Math.sin(angle);
+        if (i === 0) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.closePath();
+
+      if (fillColor) {
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+      }
+
+      ctx.lineWidth = isHovered ? 3 : 2;
+      ctx.strokeStyle = isHovered ? "#d35400" : "#2e7d32"; /* Зеленая рамка */
+      ctx.stroke();
+    }
+
+    function drawAll() {
+      ctx.fillStyle = "#f1f8e9";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let hex of hexagons) {
+        const isHovered = hoveredHex && hex === hoveredHex;
+        drawHexagon(hex.x, hex.y, hexSize, hex.color, isHovered);
+
+        const fontSize = Math.max(24, hexSize * 0.5);
+        const opFontSize = fontSize * 1.3;
+        
+        const firstNum = hex.problem.a.toString();
+        const op = hex.problem.op;
+        const secondNum = hex.problem.b.toString();
+        const space = " ";
+        
+        ctx.font = `bold ${fontSize}px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#1b5e20"; /* Темно-зеленый текст */
+        
+        const firstNumWidth = ctx.measureText(firstNum).width;
+        const spaceWidth = ctx.measureText(space).width;
+        
+        ctx.font = `bold ${opFontSize}px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif`;
+        const opWidth = ctx.measureText(op).width;
+        
+        ctx.font = `bold ${fontSize}px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif`;
+        const secondNumWidth = ctx.measureText(secondNum).width;
+        
+        const totalWidth = firstNumWidth + spaceWidth + opWidth + spaceWidth + secondNumWidth;
+        
+        let currentX = hex.x - totalWidth / 2;
+        
+        ctx.fillStyle = "#1b5e20";
+        ctx.fillText(firstNum, currentX + firstNumWidth / 2, hex.y);
+        currentX += firstNumWidth;
+        
+        ctx.fillText(space, currentX + spaceWidth / 2, hex.y);
+        currentX += spaceWidth;
+        
+        ctx.font = `bold ${opFontSize}px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif`;
+        ctx.fillStyle = "#2e7d32"; /* Темно-зеленый оператор */
+        ctx.fillText(op, currentX + opWidth / 2, hex.y);
+        currentX += opWidth;
+        
+        ctx.font = `bold ${fontSize}px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif`;
+        ctx.fillStyle = "#1b5e20";
+        ctx.fillText(space, currentX + spaceWidth / 2, hex.y);
+        currentX += spaceWidth;
+        
+        ctx.fillText(secondNum, currentX + secondNumWidth / 2, hex.y);
+      }
+    }
+
+    function startTimer() {
+      if (!isTimerRunning) {
+        startTime = Date.now() - elapsedTime;
+        isTimerRunning = true;
+        document.getElementById('timerHint').style.display = 'block';
+        
+        timerInterval = setInterval(() => {
+          elapsedTime = Date.now() - startTime;
+        }, 100);
+      }
+    }
+
+    function stopTimer() {
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        document.getElementById('timerHint').style.display = 'none';
+      }
+    }
+
+    function formatTime(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      
+      if (minutes === 0) {
+        return `${seconds} секунд`;
+      } else if (minutes === 1) {
+        return `1 минута ${seconds} секунд`;
+      } else if (minutes % 10 === 1 && minutes !== 11) {
+        return `${minutes} минута ${seconds} секунд`;
+      } else if ((minutes % 10 >= 2 && minutes % 10 <= 4) && !(minutes >= 12 && minutes <= 14)) {
+        return `${minutes} минуты ${seconds} секунд`;
+      } else {
+        return `${minutes} минут ${seconds} секунд`;
+      }
+    }
+
+    function createPalette() {
+      const palette = document.getElementById("palette");
+      palette.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const btn = document.createElement("div");
+        btn.className = "color-btn";
+        btn.style.backgroundColor = colors[i-1];
+        btn.style.color = textColors[i-1];
+        btn.textContent = i;
+        btn.dataset.value = i;
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedNumber = parseInt(btn.dataset.value);
+        });
+        
+        btn.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          btn.click();
+        });
+        
+        palette.appendChild(btn);
+      }
+    }
+
+    function isPointInHexagon(px, py, hexX, hexY, size) {
+      const dx = Math.abs(px - hexX);
+      const dy = Math.abs(py - hexY);
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      return distance < size * 0.85;
+    }
+
+    function getCanvasCoordinates(e) {
+      const rect = canvas.getBoundingClientRect();
+      let clientX, clientY;
+      
+      if (e.type.includes('touch')) {
+        clientX = e.touches[0].clientX;
+        clientY = e.touches[0].clientY;
+      } else {
+        clientX = e.clientX;
+        clientY = e.clientY;
+      }
+      
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
+      
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      
+      return {
+        x: mx * scaleX,
+        y: my * scaleY
+      };
+    }
+
+    function handleCanvasMove(e) {
+      const { x: mx, y: my } = getCanvasCoordinates(e);
+
+      let found = null;
+      for (let hex of hexagons) {
+        if (isPointInHexagon(mx, my, hex.x, hex.y, hexSize)) {
+          found = hex;
+          break;
+        }
+      }
+
+      if (hoveredHex !== found) {
+        hoveredHex = found;
+        drawAll();
+      }
+    }
+
+    function handleCanvasClick(e) {
+      if (!hoveredHex) return;
+
+      if (!firstClickDone) {
+        startTimer();
+        firstClickDone = true;
+      }
+
+      if (selectedNumber !== null && selectedNumber === hoveredHex.problem.result) {
+        hoveredHex.color = colors[selectedNumber - 1];
+        hoveredHex.solved = true;
+        drawAll();
+        checkWin();
+      }
+    }
+
+    function checkWin() {
+      if (hexagons.every(h => h.solved)) {
+        stopTimer();
+        
+        const timeResult = document.getElementById('timeResult');
+        timeResult.textContent = formatTime(elapsedTime);
+        
+        // Проверяем и обновляем лучшее время
+        updateBestTime();
+        
+        for (let i = 0; i < 60; i++) {
+          createConfetti();
+        }
+        
+        document.getElementById("congratsMsg").style.display = "block";
+        document.getElementById("overlay").style.display = "block";
+      }
+    }
+
+    function updateBestTime() {
+      const currentTimeMs = elapsedTime;
+      
+      // Обновляем отображение лучшего времени на главном экране
+      const bestTimeDisplay = document.getElementById('bestTimeDisplay');
+      const bestTimeValue = document.getElementById('bestTimeValue');
+      
+      if (bestTime === null || currentTimeMs < bestTime) {
+        // Новый рекорд!
+        bestTime = currentTimeMs;
+        localStorage.setItem(BEST_TIME_KEY, bestTime.toString());
+        
+        // Показываем сообщение о новом рекорде
+        document.getElementById('newRecord').style.display = 'block';
+      } else {
+        document.getElementById('newRecord').style.display = 'none';
+      }
+      
+      // Обновляем отображение на итоговом экране
+      document.getElementById('bestTimeResult').textContent = formatTime(bestTime);
+      
+      // Обновляем отображение на главном экране
+      if (bestTime !== null) {
+        bestTimeValue.textContent = formatTime(bestTime);
+        bestTimeDisplay.style.display = 'block';
+      } else {
+        bestTimeDisplay.style.display = 'none';
+      }
+    }
+
+    function createConfetti() {
+      const emojiList = ["🎉", "🍯", "🐝", "🌟", "✨"];
+      const emoji = emojiList[Math.floor(Math.random() * emojiList.length)];
+
+      const confetti = document.createElement("div");
+      confetti.id = "confetti";
+      confetti.textContent = emoji;
+      confetti.style.left = `${Math.random() * window.innerWidth}px`;
+      confetti.style.animationDuration = `${1 + Math.random() * 2}s`;
+      confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+      document.body.appendChild(confetti);
+
+      setTimeout(() => {
+        confetti.remove();
+      }, 2000);
+    }
+
+    function restartGame() {
+      selectedNumber = null;
+      hoveredHex = null;
+      startTime = null;
+      elapsedTime = 0;
+      isTimerRunning = false;
+      firstClickDone = false;
+      
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById('timerHint').style.display = 'none';
+      document.getElementById('congratsMsg').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none';
+      
+      document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("selected"));
+      
+      initHexagons();
+      drawAll();
+    }
+
+    // Инициализация
+    window.addEventListener('load', () => {
+      // Загружаем лучшее время из localStorage
+      bestTime = localStorage.getItem(BEST_TIME_KEY) ? parseInt(localStorage.getItem(BEST_TIME_KEY)) : null;
+      
+      // Отображаем лучшее время на главном экране
+      const bestTimeDisplay = document.getElementById('bestTimeDisplay');
+      const bestTimeValue = document.getElementById('bestTimeValue');
+      
+      if (bestTime !== null) {
+        bestTimeValue.textContent = formatTime(bestTime);
+        bestTimeDisplay.style.display = 'block';
+      }
+      
+      resizeCanvas();
+      createPalette();
+      drawAll();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Обработчики событий
+    canvas.addEventListener("mousemove", handleCanvasMove);
+    canvas.addEventListener("click", handleCanvasClick);
+    canvas.addEventListener("mouseleave", () => {
+      hoveredHex = null;
+      drawAll();
+    });
+
+    // Сенсорные события для мобильных
+    canvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      handleCanvasMove(e);
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      handleCanvasMove(e);
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", (e) => {
+      e.preventDefault();
+      handleCanvasClick(e);
+    }, { passive: false });
+
+    // Кнопки
+    document.getElementById('restartBtn').addEventListener('click', restartGame);
+    document.getElementById('closeCongrats').addEventListener('click', () => {
+      document.getElementById('congratsMsg').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none';
+    });
+
+    // Закрытие по клику на overlay
+    document.getElementById('overlay').addEventListener('click', () => {
+      document.getElementById('congratsMsg').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none';
+    });
+  </script>
+</body>
+</html>

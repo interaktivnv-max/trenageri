@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СЧИТАЕМ В ПРЕДЕЛАХ 10</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 50%, #ffd3b6 100%);
+            color: #2c3e50;
+            text-align: center;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Частицы для анимации */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: float 3s ease-out forwards;
+            z-index: 10;
+            opacity: 0.9;
+        }
+
+        @keyframes float {
+            to {
+                transform: translateY(-100px) translateX(50px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 25px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
+            padding: 35px 25px;
+            max-width: 650px;
+            width: 100%;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease;
+            position: relative;
+            z-index: 20;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 2.3em;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 1px;
+        }
+
+        .mascot {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: bounce 1.5s ease infinite alternate;
+        }
+
+        @keyframes bounce {
+            from {
+                transform: translateY(0) scale(1);
+            }
+            to {
+                transform: translateY(-10px) scale(1.1);
+            }
+        }
+
+        h2 {
+            font-size: 1.9em;
+            margin-top: 25px;
+            margin-bottom: 20px;
+            color: #34495e;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        label {
+            font-size: 1.45em;
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        select, button, input {
+            padding: 16px 20px;
+            font-size: 1.4em;
+            margin: 12px 0;
+            border-radius: 15px;
+            border: 3px solid #3498db;
+            background-color: #ffffff;
+            color: #2c3e50;
+            width: 100%;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%233498db' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 20px;
+        }
+
+        select:focus, button:focus, input:focus {
+            outline: none;
+            border-color: #2980b9;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        select:hover, button:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        input {
+            cursor: text;
+            text-align: center;
+            font-size: 1.8em;
+            padding: 18px;
+            margin-top: 15px;
+            border-color: #27ae60;
+        }
+
+        input:focus {
+            border-color: #27ae60;
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.2);
+        }
+
+        #question {
+            font-size: 2.4em;
+            margin: 25px 0;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border: 3px dashed #3498db;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        #timer {
+            font-size: 1.5em;
+            color: #2980b9;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background-color: #e3f2fd;
+            padding: 10px 15px;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        #result p {
+            font-size: 1.5em;
+            margin: 12px 0;
+            color: #2c3e50;
+        }
+
+        #result p strong {
+            color: #27ae60;
+            font-size: 1.6em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #gift {
+            margin-top: 25px;
+            animation: bounceGift 1s ease infinite alternate;
+        }
+
+        @keyframes bounceGift {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-15px);
+            }
+        }
+
+        #gift img {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 10px;
+        }
+
+        #gift p {
+            font-size: 1.5em;
+            color: #e74c3c;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+            border-color: #229954;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+            border-color: #f39c12;
+        }
+
+        .btn-warning:hover {
+            background-color: #e67e22;
+            border-color: #e67e22;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+
+        .feedback {
+            font-size: 1.3em;
+            margin: 15px 0;
+            padding: 12px;
+            border-radius: 10px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+            display: block;
+        }
+
+        .feedback.wrong {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+            display: block;
+        }
+
+        .progress-info {
+            font-size: 1.3em;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        /* Простой прогресс-бар без процентов */
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            height: 25px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Стиль для звёзд */
+        .stars {
+            margin: 20px 0;
+            font-size: 2.5em;
+            color: #f39c12;
+            min-height: 40px;
+        }
+
+        /* Конфетти */
+        .confetti {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: #f00;
+            border-radius: 0;
+            animation: confetti-fall 5s ease-in-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Мотивирующие сообщения */
+        .motivation {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #2980b9;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #e3f2fd;
+            border-radius: 15px;
+            border-left: 5px solid #3498db;
+            display: none;
+        }
+
+        .motivation.show {
+            display: block;
+            animation: pulse 2s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Адаптивность для мобильных устройств */
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 20px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 1.9em;
+                margin-bottom: 10px;
+            }
+
+            .mascot {
+                font-size: 3em;
+                margin-bottom: 10px;
+            }
+
+            h2 {
+                font-size: 1.6em;
+                margin-top: 20px;
+            }
+
+            label {
+                font-size: 1.3em;
+                margin-bottom: 10px;
+            }
+
+            select, button, input {
+                font-size: 1.3em;
+                padding: 14px 18px;
+                margin: 10px 0;
+            }
+
+            input {
+                font-size: 1.7em;
+                padding: 16px;
+            }
+
+            #question {
+                font-size: 2em;
+                margin: 20px 0;
+                padding: 15px;
+                min-height: 70px;
+            }
+
+            #timer {
+                font-size: 1.3em;
+                padding: 8px 12px;
+            }
+
+            #result p {
+                font-size: 1.4em;
+            }
+
+            #gift img {
+                width: 80px;
+                height: 80px;
+            }
+
+            #gift p {
+                font-size: 1.3em;
+            }
+
+            .feedback {
+                font-size: 1.2em;
+                padding: 10px;
+            }
+
+            .stars {
+                font-size: 2em;
+            }
+
+            .progress-container {
+                height: 20px;
+            }
+        }
+
+        /* Адаптивность для очень маленьких экранов */
+        @media (max-width: 360px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 20px 15px;
+                border-radius: 15px;
+            }
+
+            h1 {
+                font-size: 1.7em;
+            }
+
+            .mascot {
+                font-size: 2.5em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            label {
+                font-size: 1.2em;
+            }
+
+            select, button, input {
+                font-size: 1.2em;
+                padding: 12px 15px;
+            }
+
+            input {
+                font-size: 1.5em;
+            }
+
+            #question {
+                font-size: 1.8em;
+                padding: 12px;
+            }
+
+            #timer {
+                font-size: 1.2em;
+            }
+
+            .stars {
+                font-size: 1.8em;
+            }
+        }
+
+        /* Стили для плавных переходов между экранами */
+        .screen {
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Кнопка "Далее" всегда внизу на мобильных */
+        @media (max-width: 600px) {
+            #nextBtn {
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                right: 20px;
+                width: calc(100% - 40px);
+                z-index: 100;
+                font-size: 1.5em;
+                padding: 18px;
+                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            }
+
+            #training {
+                padding-bottom: 100px; /* Отступ для кнопки */
+            }
+        }
+
+        /* Стили для кнопок на итоговом экране */
+        .result-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        @media (min-width: 480px) {
+            .result-buttons {
+                flex-direction: row;
+                justify-content: center;
+                gap: 20px;
+            }
+            
+            .result-buttons button {
+                flex: 1;
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="startScreen" class="screen">
+            <div class="mascot">🦉</div>
+            <h1>СЧИТАЕМ В ПРЕДЕЛАХ 10</h1>
+            <p style="font-size: 1.2em; color: #7f8c8d; margin-bottom: 20px;">Помоги Совёнку решить примеры!</p>
+            <label for="count">Сколько примеров будем решать?</label>
+            <select id="count">
+                <option value="10">10 примеров</option>
+                <option value="15">15 примеров</option>
+                <option value="20">20 примеров</option>
+                <option value="25">25 примеров</option>
+            </select>
+            <button id="startBtn" class="btn-primary">НАЧАТЬ ТРЕНИРОВКУ 🚀</button>
+        </div>
+
+        <div id="training" class="hidden screen">
+            <div class="mascot" style="font-size: 2.5em; margin-bottom: 10px;">🦉</div>
+            <div class="progress-info">Пример <span id="currentNum">1</span> из <span id="totalNum">10</span></div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div id="timer">⏱️ Время: <span id="time">0</span> сек</div>
+            <div id="question"></div>
+            <input type="number" id="answer" placeholder="Ваш ответ" min="0" max="10" inputmode="numeric" autocomplete="off" />
+            <div id="feedback" class="feedback"></div>
+            <button id="nextBtn">ДАЛЕЕ ➡️</button>
+        </div>
+
+        <div id="result" class="hidden screen">
+            <div class="mascot" style="font-size: 3em; margin-bottom: 10px;">🦉</div>
+            <h2>🎉 РЕЗУЛЬТАТЫ 🎉</h2>
+            <div class="stars" id="starsContainer"></div>
+            <div class="motivation" id="motivationMessage"></div>
+            <p>✅ Правильных ответов: <strong id="correctCount">0</strong></p>
+            <p>❌ Неправильных ответов: <strong id="wrongCount">0</strong></p>
+            <p>⏱️ Затраченное время: <strong id="totalTime">0</strong> сек</p>
+            
+            <div class="result-buttons">
+                <button id="retryBtn"></button>
+                <button id="newTrainingBtn" class="btn-primary">НОВАЯ ТРЕНИРОВКА 🔄</button>
+            </div>
+            
+            <div id="gift">
+                <img src="https://img.icons8.com/color/96/000000/ice-cream-cone.png" alt="Мороженое" />
+                <p>МОЛОДЕЦ! Вкусное угощение тебе! 🍦</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let totalQuestions;
+        let currentQuestion = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let startTime;
+        let timerInterval;
+        let questions = [];
+        let wrongQuestions = [];
+
+        const startBtn = document.getElementById('startBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const newTrainingBtn = document.getElementById('newTrainingBtn');
+        const answerInput = document.getElementById('answer');
+
+        startBtn.onclick = startTraining;
+        nextBtn.onclick = checkAnswer;
+        retryBtn.onclick = retryTraining;
+        newTrainingBtn.onclick = returnToStart;
+
+        // Обработка нажатия клавиши Enter
+        answerInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Автоматическое открытие клавиатуры на мобильных
+        answerInput.addEventListener('click', function() {
+            this.focus();
+        });
+
+        function startTraining() {
+            totalQuestions = parseInt(document.getElementById('count').value);
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('training').classList.remove('hidden');
+            
+            currentQuestion = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            wrongQuestions = [];
+            
+            questions = generateQuestions(totalQuestions);
+            startTime = Date.now();
+            
+            document.getElementById('time').innerText = '0';
+            document.getElementById('currentNum').innerText = '1';
+            document.getElementById('totalNum').innerText = totalQuestions;
+            updateProgressBar();
+            
+            // Надёжная очистка поля ввода
+            answerInput.value = '';
+            answerInput.setAttribute('value', '');
+            
+            showQuestion();
+            startTimer();
+            
+            // Фокус на поле ввода
+            setTimeout(() => {
+                answerInput.focus();
+                answerInput.select();
+            }, 100);
+        }
+
+        function generateQuestions(count) {
+            let questions = [];
+            const usedQuestions = new Set();
+            
+            while (questions.length < count) {
+                let num1, num2, operator;
+                operator = Math.random() < 0.5 ? '+' : '-';
+                
+                if (operator === '+') {
+                    // Сложение: сумма от 2 до 10
+                    num1 = Math.floor(Math.random() * 9) + 1; // 1-9
+                    num2 = Math.floor(Math.random() * (10 - num1)) + 1; // 1-(10-num1)
+                } else {
+                    // Вычитание: уменьшаемое от 2 до 10
+                    num1 = Math.floor(Math.random() * 9) + 2; // 2-10
+                    num2 = Math.floor(Math.random() * (num1 - 1)) + 1; // 1-(num1-1)
+                }
+                
+                const questionStr = `${num1} ${operator} ${num2}`;
+                const answer = operator === '+' ? num1 + num2 : num1 - num2;
+                
+                // Проверяем, не повторяется ли пример
+                if (!usedQuestions.has(questionStr)) {
+                    usedQuestions.add(questionStr);
+                    questions.push({
+                        question: questionStr,
+                        answer: answer
+                    });
+                }
+            }
+            
+            // Перемешиваем вопросы
+            return shuffleArray(questions);
+        }
+
+        function shuffleArray(array) {
+            const result = [...array];
+            for (let i = result.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [result[i], result[j]] = [result[j], result[i]];
+            }
+            return result;
+        }
+
+        function showQuestion() {
+            if (currentQuestion < questions.length) {
+                document.getElementById('question').innerText = questions[currentQuestion].question;
+                
+                // НАДЁЖНАЯ ОЧИСТКА ПОЛЯ ВВОДА И ФИДБЕКА - СРАЗУ!
+                answerInput.value = '';
+                answerInput.setAttribute('value', '');
+                answerInput.placeholder = 'Ваш ответ';
+                document.getElementById('feedback').classList.add('hidden');
+                document.getElementById('feedback').className = 'feedback'; // Сброс классов
+                
+                document.getElementById('currentNum').innerText = currentQuestion + 1;
+                updateProgressBar();
+                
+                // Фокус на поле ввода
+                setTimeout(() => {
+                    answerInput.focus();
+                    answerInput.select();
+                }, 50);
+            } else {
+                endTraining();
+            }
+        }
+
+        function checkAnswer() {
+            const userAnswer = parseInt(answerInput.value);
+            const feedbackEl = document.getElementById('feedback');
+            
+            if (isNaN(userAnswer)) {
+                feedbackEl.innerText = '⚠️ Введите число!';
+                feedbackEl.className = 'feedback wrong';
+                answerInput.focus();
+                return;
+            }
+            
+            if (userAnswer === questions[currentQuestion].answer) {
+                correctAnswers++;
+                feedbackEl.innerText = '✅ ПРАВИЛЬНО!';
+                feedbackEl.className = 'feedback correct';
+                createParticles(5, '#27ae60'); // Зелёные частицы
+            } else {
+                wrongAnswers++;
+                feedbackEl.innerText = `❌ НЕПРАВИЛЬНО! Правильный ответ: ${questions[currentQuestion].answer}`;
+                feedbackEl.className = 'feedback wrong';
+                
+                // Сохраняем неправильный вопрос для повторения
+                wrongQuestions.push(questions[currentQuestion]);
+                createParticles(3, '#e74c3c'); // Красные частицы
+            }
+            
+            // Ждем короткую паузу, затем переходим к следующему вопросу
+            setTimeout(() => {
+                currentQuestion++;
+                showQuestion(); // Эта функция СРАЗУ скрывает фидбек!
+            }, 1000); // 1 секунда вместо 800мс для лучшей видимости
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentQuestion) / totalQuestions) * 100;
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function endTraining() {
+            clearInterval(timerInterval);
+            document.getElementById('training').classList.add('hidden');
+            document.getElementById('result').classList.remove('hidden');
+            
+            document.getElementById('correctCount').innerText = correctAnswers;
+            document.getElementById('wrongCount').innerText = wrongAnswers;
+            document.getElementById('totalTime').innerText = Math.floor((Date.now() - startTime) / 1000);
+            
+            // Показываем звёзды в зависимости от результата
+            showStars();
+            
+            // Показываем мотивирующее сообщение
+            showMotivation();
+            
+            // Устанавливаем текст и стиль кнопки
+            if (wrongAnswers === 0) {
+                retryBtn.innerText = 'ИДЕАЛЬНО! 🌟';
+                retryBtn.className = 'btn-success';
+                document.getElementById('gift').style.display = 'block';
+                // Запускаем конфетти
+                setTimeout(() => {
+                    createConfetti();
+                }, 300);
+            } else {
+                retryBtn.innerText = 'ИСПРАВИТЬ ОШИБКИ ✏️';
+                retryBtn.className = 'btn-warning';
+                document.getElementById('gift').style.display = 'none';
+            }
+        }
+
+        function showStars() {
+            const starsContainer = document.getElementById('starsContainer');
+            const percentage = (correctAnswers / totalQuestions) * 100;
+            let stars = '';
+            
+            if (percentage >= 90) {
+                stars = '⭐⭐⭐⭐⭐';
+            } else if (percentage >= 70) {
+                stars = '⭐⭐⭐⭐';
+            } else if (percentage >= 50) {
+                stars = '⭐⭐⭐';
+            } else if (percentage >= 30) {
+                stars = '⭐⭐';
+            } else {
+                stars = '⭐';
+            }
+            
+            starsContainer.innerHTML = stars;
+        }
+
+        function showMotivation() {
+            const motivationEl = document.getElementById('motivationMessage');
+            const percentage = (correctAnswers / totalQuestions) * 100;
+            let message = '';
+            
+            if (percentage === 100) {
+                message = 'ИДЕАЛЬНО! Отличный результат! ✨';
+            } else if (percentage >= 90) {
+                message = 'ОТЛИЧНО! Ты в одном шаге от победы! ⚡';
+            } else if (percentage >= 70) {
+                message = 'ХОРОШО! С каждой тренировкой будет быстрее! 🌱';
+            } else if (percentage >= 50) {
+                message = 'Продолжай тренироваться — и будешь считать без ошибок! 💪';
+            } else {
+                message = 'ТЫ НА ПРАВИЛЬНОМ ПУТИ! Тренируйся каждый день, чтобы считать без ошибок! 🌟';
+            }
+            
+            motivationEl.innerText = message;
+            motivationEl.classList.add('show');
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            let seconds = 0;
+            timerInterval = setInterval(() => {
+                seconds++;
+                document.getElementById('time').innerText = seconds;
+            }, 1000);
+        }
+
+        function retryTraining() {
+            if (wrongAnswers > 0 && wrongQuestions.length > 0) {
+                // Повторяем только неправильные вопросы
+                document.getElementById('result').classList.add('hidden');
+                document.getElementById('training').classList.remove('hidden');
+                
+                questions = [...wrongQuestions];
+                totalQuestions = questions.length;
+                
+                currentQuestion = 0;
+                correctAnswers = 0;
+                wrongAnswers = 0;
+                wrongQuestions = [];
+                
+                startTime = Date.now();
+                document.getElementById('time').innerText = '0';
+                document.getElementById('currentNum').innerText = '1';
+                document.getElementById('totalNum').innerText = totalQuestions;
+                updateProgressBar();
+                
+                // НАДЁЖНАЯ ОЧИСТКА ПОЛЯ ВВОДА И ФИДБЕКА - СРАЗУ!
+                answerInput.value = '';
+                answerInput.setAttribute('value', '');
+                answerInput.placeholder = 'Ваш ответ';
+                document.getElementById('feedback').classList.add('hidden');
+                document.getElementById('feedback').className = 'feedback';
+                
+                showQuestion();
+                startTimer();
+            } else {
+                // Если ошибок нет, возвращаемся на старт
+                returnToStart();
+            }
+        }
+
+        function returnToStart() {
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('training').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            document.getElementById('gift').style.display = 'none';
+            document.getElementById('motivationMessage').classList.remove('show');
+            
+            // Полная очистка поля ввода при возврате на старт
+            answerInput.value = '';
+            answerInput.setAttribute('value', '');
+        }
+
+        // Создание частиц при ответах
+        function createParticles(count, color) {
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${50 + Math.random() * 20}%`;
+                particle.style.fontSize = `${15 + Math.random() * 10}px`;
+                particle.style.color = color;
+                
+                // Случайный эмодзи
+                const emojis = ['✨', '🌟', '💫', '⭐', '🎉'];
+                particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                
+                document.body.appendChild(particle);
+                
+                // Удаляем частицу после анимации
+                setTimeout(() => {
+                    particle.remove();
+                }, 3000);
+            }
+        }
+
+        // Создание конфетти
+        function createConfetti() {
+            const colors = ['#ff416c', '#ff4b2b', '#3498db', '#27ae60', '#f39c12', '#9b59b6'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                confetti.style.animationDelay = `${Math.random() * 2}s`;
+                confetti.style.animationDuration = `${3 + Math.random() * 3}s`;
+                
+                document.body.appendChild(confetti);
+                
+                // Удаляем конфетти после анимации
+                setTimeout(() => {
+                    confetti.remove();
+                }, 6000);
+            }
+        }
+    </script>
+</body>
+</html>

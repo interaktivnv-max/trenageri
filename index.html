@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- ⭐⭐⭐ ВАЖНО: эти мета-теги заставят браузер кэшировать все страницы -->
+    <meta http-equiv="Cache-Control" content="max-age=604800, public">
+    <meta http-equiv="Expires" content="Mon, 01 Jan 2025 00:00:00 GMT">
+    <meta name="format-detection" content="telephone=no">
+    
+    <title>Тренажёры по математике для 1 класса</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.97);
+            padding: 30px 25px;
+            border-radius: 30px;
+            box-shadow: 0 8px 30px rgba(76, 175, 80, 0.15),
+                        0 0 0 2px rgba(129, 199, 132, 0.3);
+            border: 2px solid #81c784;
+            position: relative;
+        }
+
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #4caf50, #81c784, #a5d6a7);
+        }
+
+        h1 {
+            color: #2e7d32;
+            font-size: 2.4em;
+            text-align: center;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.08);
+        }
+
+        h1 span {
+            display: inline-block;
+            animation: bounce 1.2s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+
+        .subtitle {
+            color: #388e3c;
+            text-align: center;
+            font-size: 1.25em;
+            margin-bottom: 30px;
+            font-weight: 500;
+            padding: 12px 0;
+        }
+
+        .subtitle::after {
+            content: "";
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #4caf50, #81c784);
+            margin: 8px auto 0;
+            border-radius: 2px;
+        }
+
+        .section-title {
+            color: #1b5e20;
+            font-size: 1.65em;
+            margin: 35px 0 22px;
+            padding-left: 15px;
+            border-left: 6px solid #4caf50;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: "✨";
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .card-link {
+            text-decoration: none;
+            display: block;
+            margin: 0;
+            padding: 0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 22px 15px;
+            color: #1b5e20;
+            border: 2px solid #c8e6c9;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            min-height: 160px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #4caf50;
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.2);
+            background: #f8fff8;
+        }
+
+        .emoji {
+            font-size: 2.6em;
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+
+        .card-title {
+            font-size: 1.25em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #1b5e20;
+        }
+
+        .card-desc {
+            font-size: 0.9em;
+            color: #388e3c;
+            line-height: 1.45;
+            max-height: 36px;
+            overflow: hidden;
+        }
+
+        .speed-card {
+            background: #e3f2fd;
+            border: 2px solid #90caf9;
+        }
+
+        .speed-card:hover {
+            border-color: #2196f3;
+            background: #e8f4fc;
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.2);
+        }
+
+        .speed-card .emoji {
+            font-size: 2.8em;
+        }
+
+        .speed-card .card-title {
+            color: #1565c0;
+            font-size: 1.35em;
+        }
+
+        .pair-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 700px;
+            margin: 20px auto;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #2e7d32;
+            font-size: 1em;
+            font-weight: 500;
+            border-top: 2px dashed #a5d6a7;
+            padding-top: 20px;
+            padding-bottom: 10px;
+        }
+
+        .footer::before {
+            content: "📚";
+            display: inline-block;
+            margin-right: 8px;
+            font-size: 1.4em;
+            opacity: 0.7;
+            vertical-align: middle;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .emoji {
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        @media (max-width: 850px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            h1 { font-size: 2.1em; }
+            .container { padding: 25px 20px; border-radius: 25px; }
+            .pair-grid { max-width: 100%; }
+        }
+
+        @media (max-width: 520px) {
+            .container { padding: 20px 15px; border-radius: 20px; }
+            h1 { font-size: 1.8em; }
+            .subtitle { font-size: 1.1em; }
+            .grid, .pair-grid { grid-template-columns: 1fr; }
+            .section-title { font-size: 1.45em; padding-left: 12px; }
+            .card { padding: 20px 12px; min-height: 150px; }
+            .emoji { font-size: 2.4em; }
+            .card-title { font-size: 1.2em; }
+            .card-desc { font-size: 0.88em; max-height: 34px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><span>🐱</span> МАТЕМАТИЧЕСКИЕ ТРЕНАЖЁРЫ <span>🐱</span></h1>
+        <div class="subtitle">Таблица сложения в пределах 10 • 1 класс</div>
+
+        <div class="section-title">🏎️ МАТЕМАТИЧЕСКИЙ СПИДОМЕТР</div>
+        <div class="pair-grid">
+            <a href="diagnostika-vhodnaya.html" class="card-link">
+                <div class="card speed-card">
+                    <span class="emoji">🏁</span>
+                    <div class="card-title">СТАРТ</div>
+                    <div class="card-desc">Первый замер перед тренировкой • 1 минута</div>
+                </div>
+            </a>
+
+            <a href="diagnostika-itogovaya.html" class="card-link">
+                <div class="card speed-card">
+                    <span class="emoji">🏁</span>
+                    <div class="card-title">ФИНИШ</div>
+                    <div class="card-desc">Замер после тренировки • сравнение результатов</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="section-title">🎮 7 ТРЕНАЖЁРОВ</div>
+
+        <div class="grid">
+            <a href="raskraska.html" class="card-link">
+                <div class="card">
+                    <span class="emoji">🎨</span>
+                    <div class="card-title">Математическая раскраска</div>
+                    <div class="card-desc">16 примеров, мгновенная проверка</div>
+                </div>
+            </a>
+
+            <a href="vyberi.html" class="card-link">
+                <div class="card">
+                    <span class="emoji">🔢</span>
+                    <div class="card-title">Выбери верный ответ</div>
+                    <div class="card-desc">Перетаскивание к ответам</div>
+                </div>
+            </a>
+
+            <a href="veselaya.html" class="card-link">
+                <div class="card">
+                    <span class="emoji">😊</span>
+                    <div class="card-title">Весёлая математика</div>
+                    <div class="card-desc">Зрительная память + проверка</div>
+                </div>
+            </a>
+
+            <a href="schitaem.html" class="card-link">
+                <div class="card">
+                    <span class="emoji">🧮</span>
+                    <div class="card-title">Считаем в пределах 10</div>
+                    <div class="card-desc">Выбор количества примеров</div>
+                </div>
+            </a>
+
+            <a href="danet.html" class="card-link">
+                <div class="card">
+                    <span class="emoji">✅</span>
+                    <div class="card-title">Игра «Да/Нет»</div>
+                    <div class="card-desc">Проверка внимательности</div>
+                </div>
+            </a>
+
+            <a href="vstavchislo.html" class="card-link">
+                <div class="card">
+                    <span class="emoji">❓</span>
+                    <div class="card-title">Вставь число</div>
+                    <div class="card-desc">Пропущенное число</div>
+                </div>
+            </a>
+
+            <a href="kosmos.html" class="card-link" style="grid-column: 2 / 3;">
+                <div class="card">
+                    <span class="emoji">🚀</span>
+                    <div class="card-title">Космическая математика</div>
+                    <div class="card-desc">10 примеров за 45 секунд</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="footer">
+            Наталья Чеклина • онлайн-репетитор по математике
+        </div>
+    </div>
+</body>
+</html>

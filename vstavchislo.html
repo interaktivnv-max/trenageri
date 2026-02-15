@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Математика для 1 класса - Простой тренажер</title>
+    <style>
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f5f5dc 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            border: 3px solid #4a90e2;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .instructions {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+            color: #1a237e;
+            border: 2px solid #bbdefb;
+        }
+        
+        .progress-info {
+            background: #f5f5dc;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            color: #5d4037;
+            border: 2px solid #d7ccc8;
+            font-weight: bold;
+        }
+        
+        .example-box {
+            background: #f8f9fa;
+            border: 3px solid #4a90e2;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 25px auto;
+            display: inline-block;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .example {
+            font-size: 3.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .number {
+            width: 75px;
+            height: 75px;
+            background: #4a90e2;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 2.3rem;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .question {
+            width: 75px;
+            height: 75px;
+            background: #d7ccc8; /* Бежевый цвет по умолчанию */
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #5d4037;
+            font-size: 2.3rem;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .question:hover {
+            transform: scale(1.05);
+            background: #cfd8dc;
+        }
+        
+        .question.correct {
+            background: #27ae60 !important;
+            color: white;
+            animation: pulseGreen 0.5s ease;
+        }
+        
+        .question.wrong {
+            background: #e74c3c !important;
+            color: white;
+            animation: pulseRed 0.5s ease;
+        }
+        
+        @keyframes pulseGreen {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes pulseRed {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .operator {
+            font-size: 3.2rem;
+            color: #1a237e;
+            min-width: 35px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .equals {
+            font-size: 3.2rem;
+            color: #1a237e;
+            margin: 0 12px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .numbers-panel {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            max-width: 380px;
+            margin: 25px auto;
+            padding: 20px;
+            background: #f5f5dc;
+            border-radius: 18px;
+            border: 2px solid #d7ccc8;
+        }
+        
+        .num-btn {
+            width: 60px;
+            height: 60px;
+            background: #3498db;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 auto;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .num-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .num-btn:active {
+            transform: translateY(0) scale(0.95);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .btn {
+            padding: 14px 35px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        #checkBtn {
+            background: #27ae60;
+            color: white;
+        }
+        
+        #checkBtn:hover {
+            background: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+        }
+        
+        #nextBtn {
+            background: #3498db;
+            color: white;
+        }
+        
+        #nextBtn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .result-screen {
+            display: none;
+        }
+        
+        .final-result {
+            font-size: 1.8rem;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 25px auto;
+            max-width: 550px;
+            background: #e8f5e9;
+            border: 3px solid #4caf50;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        
+        .mistakes-list {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 500px;
+            text-align: left;
+        }
+        
+        .mistakes-list h3 {
+            color: #c62828;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .mistake-item {
+            font-size: 1.3rem;
+            margin: 8px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 8px;
+            color: #2c3e50;
+        }
+        
+        .score-display {
+            font-size: 1.5rem;
+            margin: 15px 0;
+            color: #1a237e;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+                border-radius: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .example {
+                font-size: 2.8rem;
+                gap: 15px;
+            }
+            
+            .question, .number {
+                width: 60px;
+                height: 60px;
+                font-size: 1.9rem;
+            }
+            
+            .numbers-panel {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 10px;
+                max-width: 300px;
+                padding: 15px;
+            }
+            
+            .num-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.6rem;
+            }
+            
+            .btn {
+                padding: 12px 25px;
+                font-size: 1.1rem;
+            }
+            
+            .progress-info {
+                font-size: 1rem;
+            }
+            
+            .mistake-item {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Игровой экран -->
+        <div id="gameScreen">
+            <div class="progress-info">Пример <span id="currentExample">1</span> из <span id="totalExamples">10</span></div>
+            
+            <h1>Математический тренажёр</h1>
+            
+            <div class="instructions">
+                Найди пропущенное число в примере!
+            </div>
+            
+            <div class="example-box">
+                <div class="example" id="example">
+                    <!-- Пример будет здесь -->
+                </div>
+            </div>
+            
+            <div class="numbers-panel" id="numbersPanel">
+                <!-- Цифры 1-10 будут здесь -->
+            </div>
+            
+            <div class="controls">
+                <button class="btn" id="checkBtn">Проверить</button>
+                <button class="btn" id="nextBtn">Следующий</button>
+            </div>
+        </div>
+
+        <!-- Экран результатов -->
+        <div id="resultScreen" class="result-screen">
+            <h1>🎉 Результаты 🎉</h1>
+            <div class="final-result" id="finalResult"></div>
+            <div class="mistakes-list" id="mistakesList" style="display: none;"></div>
+            <button class="btn" id="restartBtn" style="background: #3498db;">Новая игра</button>
+        </div>
+    </div>
+
+    <script>
+        // Настройки
+        const TOTAL_EXAMPLES = 10; // Количество примеров
+        let currentExample = 1;
+        let correctAnswers = 0;
+        let currentProblem = null;
+        let selectedAnswer = null;
+        let missingPosition = null;
+        let questionElement = null;
+        let mistakes = []; // Массив для хранения ошибок
+
+        // DOM элементы
+        const gameScreen = document.getElementById('gameScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const finalResult = document.getElementById('finalResult');
+        const mistakesList = document.getElementById('mistakesList');
+        const currentExampleEl = document.getElementById('currentExample');
+        const totalExamplesEl = document.getElementById('totalExamples');
+
+        // Обновляем общее количество примеров
+        totalExamplesEl.textContent = TOTAL_EXAMPLES;
+
+        // Создаем панель с цифрами (1-10, без 0)
+        function createNumbersPanel() {
+            const panel = document.getElementById('numbersPanel');
+            panel.innerHTML = '';
+            
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'num-btn';
+                btn.textContent = i;
+                btn.dataset.number = i;
+                
+                btn.addEventListener('click', () => {
+                    if (questionElement && !questionElement.classList.contains('correct') && !questionElement.classList.contains('wrong')) {
+                        // Ставим цифру на место пропуска
+                        questionElement.textContent = i;
+                        selectedAnswer = i;
+                        // Окошко остается бежевым до проверки
+                    }
+                });
+                
+                panel.appendChild(btn);
+            }
+        }
+
+        // Создаем новый пример
+        function createNewProblem() {
+            // Сбрасываем предыдущее состояние
+            selectedAnswer = null;
+            questionElement = null;
+            
+            // Генерируем пример БЕЗ НУЛЯ
+            const operation = Math.random() < 0.5 ? '+' : '-';
+            let num1, num2, answer;
+            
+            if (operation === '+') {
+                // Сложение: сумма от 2 до 10
+                num1 = Math.floor(Math.random() * 9) + 1; // 1-9
+                num2 = Math.floor(Math.random() * (10 - num1)) + 1; // 1-(10-num1)
+                answer = num1 + num2;
+            } else {
+                // Вычитание: результат от 1 до 9
+                answer = Math.floor(Math.random() * 9) + 1; // 1-9 (результат)
+                num2 = Math.floor(Math.random() * (10 - answer)) + 1; // 1-(10-answer)
+                num1 = answer + num2; // уменьшаемое
+            }
+            
+            currentProblem = { num1, num2, operation, answer };
+            
+            // Вопрос только в левой части: либо num1, либо num2
+            missingPosition = ['num1', 'num2'][Math.floor(Math.random() * 2)];
+            
+            // Создаем пример
+            const exampleElement = document.getElementById('example');
+            exampleElement.innerHTML = '';
+            
+            // Первое число
+            if (missingPosition === 'num1') {
+                questionElement = createQuestionElement();
+                exampleElement.appendChild(questionElement);
+            } else {
+                const num = createNumberElement(num1);
+                exampleElement.appendChild(num);
+            }
+            
+            // Знак операции
+            const operator = document.createElement('div');
+            operator.className = 'operator';
+            operator.textContent = operation;
+            exampleElement.appendChild(operator);
+            
+            // Второе число
+            if (missingPosition === 'num2') {
+                questionElement = createQuestionElement();
+                exampleElement.appendChild(questionElement);
+            } else {
+                const num = createNumberElement(num2);
+                exampleElement.appendChild(num);
+            }
+            
+            // Знак равенства
+            const equals = document.createElement('div');
+            equals.className = 'equals';
+            equals.textContent = '=';
+            exampleElement.appendChild(equals);
+            
+            // Ответ (всегда виден!)
+            const num = createNumberElement(answer);
+            exampleElement.appendChild(num);
+        }
+
+        // Создает элемент с числом
+        function createNumberElement(number) {
+            const element = document.createElement('div');
+            element.className = 'number';
+            element.textContent = number;
+            return element;
+        }
+
+        // Создает элемент с вопросом (бежевый по умолчанию)
+        function createQuestionElement() {
+            const element = document.createElement('div');
+            element.className = 'question';
+            element.textContent = '?';
+            return element;
+        }
+
+        // Проверяем ответ и показываем цвет
+        function checkAnswer() {
+            if (selectedAnswer === null || selectedAnswer === undefined) {
+                alert('Сначала выбери число!');
+                return;
+            }
+            
+            if (questionElement.classList.contains('correct') || questionElement.classList.contains('wrong')) {
+                return; // Уже проверено
+            }
+            
+            const { num1, num2, operation, answer } = currentProblem;
+            let correctAnswer;
+            
+            if (missingPosition === 'num1') {
+                correctAnswer = num1;
+            } else if (missingPosition === 'num2') {
+                correctAnswer = num2;
+            }
+            
+            // Сохраняем ошибку, если она есть
+            if (selectedAnswer !== correctAnswer) {
+                const mistake = {
+                    problem: `${num1} ${operation} ${num2} = ${answer}`,
+                    userAnswer: selectedAnswer,
+                    correctAnswer: correctAnswer,
+                    missing: missingPosition === 'num1' ? 'первое' : 'второе'
+                };
+                mistakes.push(mistake);
+            }
+            
+            // Показываем цвет сразу
+            if (selectedAnswer === correctAnswer) {
+                questionElement.classList.add('correct');
+                correctAnswers++;
+            } else {
+                questionElement.classList.add('wrong');
+                // Можно показать правильный ответ через секунду
+                setTimeout(() => {
+                    if (questionElement) {
+                        questionElement.textContent = correctAnswer;
+                    }
+                }, 1500);
+            }
+        }
+
+        // Переход к следующему примеру или завершение
+        function nextExample() {
+            if (selectedAnswer === null || selectedAnswer === undefined) {
+                alert('Сначала выбери число и нажми "Проверить"!');
+                return;
+            }
+            
+            if (!questionElement.classList.contains('correct') && !questionElement.classList.contains('wrong')) {
+                alert('Сначала нажми "Проверить"!');
+                return;
+            }
+            
+            currentExample++;
+            
+            if (currentExample > TOTAL_EXAMPLES) {
+                showResults();
+            } else {
+                currentExampleEl.textContent = currentExample;
+                createNewProblem();
+            }
+        }
+
+        // Показываем результаты
+        function showResults() {
+            gameScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            const percentage = Math.round((correctAnswers / TOTAL_EXAMPLES) * 100);
+            let message = `Ты решил ${correctAnswers} из ${TOTAL_EXAMPLES} примеров правильно!<br><br>`;
+            
+            if (percentage >= 90) {
+                message += '🌟 Отлично! Ты настоящий математик!';
+            } else if (percentage >= 70) {
+                message += '👍 Хорошо! Продолжай в том же духе!';
+            } else if (percentage >= 50) {
+                message += '😊 Неплохо! С каждой тренировкой будет лучше!';
+            } else {
+                message += '💪 Не сдавайся! Ты обязательно научишься!';
+            }
+            
+            finalResult.innerHTML = message;
+            
+            // Показываем список ошибок, если они есть
+            if (mistakes.length > 0) {
+                mistakesList.style.display = 'block';
+                let mistakesHTML = '<h3>Ошибки, которые нужно исправить:</h3>';
+                mistakes.forEach((mistake, index) => {
+                    mistakesHTML += `<div class="mistake-item">${index + 1}. ${mistake.problem}<br>Ты выбрал: ${mistake.userAnswer}, Правильно: ${mistake.correctAnswer}</div>`;
+                });
+                mistakesList.innerHTML = mistakesHTML;
+            } else {
+                mistakesList.style.display = 'none';
+            }
+        }
+
+        // Начать новую игру
+        function restartGame() {
+            currentExample = 1;
+            correctAnswers = 0;
+            mistakes = []; // Очищаем ошибки
+            currentExampleEl.textContent = currentExample;
+            
+            resultScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            
+            createNewProblem();
+        }
+
+        // Инициализация игры
+        function initGame() {
+            createNumbersPanel();
+            createNewProblem();
+            
+            // Назначаем обработчики кнопок
+            document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+            document.getElementById('nextBtn').addEventListener('click', nextExample);
+            document.getElementById('restartBtn').addEventListener('click', restartGame);
+        }
+
+        // Запускаем игру
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
